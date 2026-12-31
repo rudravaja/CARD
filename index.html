@@ -202,28 +202,16 @@
       transition: stroke var(--theme-transition);
     }
 
-    .ring-wash {
-      fill: none;
-      stroke-width: 34;
-      stroke-linecap: butt;
-      opacity: 0.085;
-      will-change: stroke-dashoffset;
-    }
-
-    [data-theme="dark"] .ring-wash {
-      opacity: 0.125;
-    }
-
     .ring-fill {
       fill: none;
-      stroke-width: 2.5;
+      stroke-width: 2;
       stroke-linecap: round;
-      opacity: 0.68;
+      opacity: 0.8;
       will-change: stroke-dashoffset;
     }
 
     [data-theme="dark"] .ring-fill {
-      opacity: 0.80;
+      opacity: 0.9;
     }
 
     #vortex-core {
@@ -1790,7 +1778,7 @@
       rayCanvas.height = 1024;
       raysEl.appendChild(rayCanvas);
 
-      // Pre-build 6 concentric scroll-progress background rings (SVG stroke-dashoffset + soft color band wash)
+      // Pre-build 6 concentric scroll-progress background rings (thin colored outline only; outer area stays transparent)
       const RING_SPECS = [
         { r: 108, start: 0.00, end: 0.24 },
         { r: 170, start: 0.14, end: 0.39 },
@@ -1826,15 +1814,6 @@
         track.setAttribute("cy", "500");
         track.setAttribute("r", String(spec.r));
 
-        const wash = document.createElementNS(svgNS, "circle");
-        wash.setAttribute("class", "ring-wash");
-        wash.setAttribute("cx", "500");
-        wash.setAttribute("cy", "500");
-        wash.setAttribute("r", String(spec.r));
-        wash.setAttribute("transform", "rotate(-90 500 500)");
-        wash.style.strokeDasharray = `${circum.toFixed(2)} ${circum.toFixed(2)}`;
-        wash.style.strokeDashoffset = circum.toFixed(2);
-
         const fill = document.createElementNS(svgNS, "circle");
         fill.setAttribute("class", "ring-fill");
         fill.setAttribute("cx", "500");
@@ -1845,9 +1824,8 @@
         fill.style.strokeDashoffset = circum.toFixed(2);
 
         ringsSvg.appendChild(track);
-        ringsSvg.appendChild(wash);
         ringsSvg.appendChild(fill);
-        return { spec, circum, wash, fill };
+        return { spec, circum, fill };
       });
 
       function sampleRingColor(pos) {
@@ -1877,10 +1855,6 @@
           item.fill.style.strokeDashoffset = offset;
           item.fill.style.stroke = col;
           item.fill.style.visibility = local > 0.002 ? "visible" : "hidden";
-
-          item.wash.style.strokeDashoffset = offset;
-          item.wash.style.stroke = col;
-          item.wash.style.visibility = local > 0.002 ? "visible" : "hidden";
         }
       }
 
