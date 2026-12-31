@@ -250,17 +250,6 @@
           transparent 56%);
     }
 
-    /* Swirling bottom-to-top tornado intro atmosphere */
-    #tornado-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      display: block;
-      z-index: 1;
-    }
-
     /* ------------------------------------------------------------
      WEBGL SPIRAL CANVAS
      ------------------------------------------------------------ */
@@ -2222,7 +2211,6 @@
       // Persistent DOM & animation engine refs (zero per-frame React re-renders!)
       const scrollDriverRef = useRef(null);
       const glCanvasRef = useRef(null);
-      const tornadoCanvasRef = useRef(null);
       const raysWrapRef = useRef(null);
       const rayCanvasRef = useRef(null);
       const ringFillRefs = useRef([]);
@@ -2456,12 +2444,10 @@
 
       const handleCloseBrief = useCallback(() => setIsBriefOpen(false), []);
 
-      // Single lifecycle effect: initializes WebGL 1, Tornado 2D Canvas, Events, and rAF Loop with full cleanup
+      // Single lifecycle effect: initializes WebGL 1, Events, and rAF Loop with full cleanup
       useEffect(() => {
         const s = eng.current;
         const canvas = glCanvasRef.current;
-        const tornadoCanvas = tornadoCanvasRef.current;
-        const tornadoCtx = tornadoCanvas.getContext("2d");
         const rayCanvas = rayCanvasRef.current;
         const raysEl = raysWrapRef.current;
         const scrollDriver = scrollDriverRef.current;
@@ -2479,23 +2465,10 @@
         s.introStart = null;
         if (!prefersReduced) {
           document.body.classList.add("intro-playing");
-        } else {
-          tornadoCanvas.style.display = "none";
         }
 
         // Bake initial starburst vortex rays
         bakeVortexRays(rayCanvas, s.theme === "dark");
-
-        // Pre-seed 92 ascending corkscrew debris/dust particles
-        const tornadoParticles = Array.from({ length: 92 }, (_, idx) => ({
-          phase: (idx / 92) * Math.PI * 2 + Math.random() * 1.1,
-          height: (idx / 92) * 0.92,
-          speed: 0.36 + Math.random() * 0.34,
-          spin: 3.6 + Math.random() * 3.0,
-          size: 1.4 + Math.random() * 2.8,
-          drift: (Math.random() - 0.5) * 0.24,
-          alpha: 0.32 + Math.random() * 0.52
-        }));
 
         // Initialize Raw WebGL 1 renderer
         const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true });
@@ -2603,144 +2576,11 @@
           s.cachedMaxScrollY = Math.max(1, scrollDriver.offsetHeight - s.viewH);
           canvas.width = Math.round(s.viewW * s.dpr);
           canvas.height = Math.round(s.viewH * s.dpr);
-          tornadoCanvas.width = Math.round(s.viewW * s.dpr);
-          tornadoCanvas.height = Math.round(s.viewH * s.dpr);
-          tornadoCtx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
           gl.viewport(0, 0, canvas.width, canvas.height);
           gl.uniform2f(locRes, s.viewW, s.viewH);
         }
         handleResize();
         syncNativeScrollbar(INITIAL_INDEX, true);
-
-        // Tornado 2D Canvas Atmosphere (26 mist slices, 14 wind ribbons, 92 ascending particles)
-        function drawTornadoFX(elapsed, dt) {
-          if (s.introDone) return;
-          const w = s.viewW;
-          const hgt = s.viewH;
-          const pTotal = Math.min(1, elapsed / INTRO_DURATION);
-          const climb = 1 - Math.pow(1 - Math.min(1, elapsed / 1.45), 2.8);
-          const fadeOut = 1 - smoothstep(1.9, INTRO_FX_END, elapsed);
-          if (fadeOut <= 0.002) {
-            tornadoCtx.clearRect(0, 0, w, hgt);
-            tornadoCanvas.style.display = "none";
-            return;
-          }
-
-          const isDark = s.theme === "dark";
-          const cx = (w < 768 ? 0.50 : 0.505) * w;
-          const bottomY = hgt * 1.07;
-          const topY = hgt * (1.02 - 0.72 * climb);
-
-          tornadoCtx.clearRect(0, 0, w, hgt);
-          tornadoCtx.save();
-          tornadoCtx.globalAlpha = fadeOut;
-
-          // 1. 26 volumetric swirling mist slices
-          const sliceCount = 26;
-          for (let i = 0; i < sliceCount; i++) {
-            const t = i / (sliceCount - 1);
-            const y = bottomY + (topY - bottomY) * t;
-            const sway = Math.sin(t * 4.2 - elapsed * 3.6) * (16 + t * 34) * (1 - pTotal * 0.4);
-            const coneR = 28 + Math.pow(t, 1.55) * Math.min(w, hgt) * (0.48 + pTotal * 0.16);
-            const rx = coneR;
-            const ry = coneR * 0.24;
-            const pulse = 0.65 + 0.35 * Math.sin(elapsed * 5.2 - t * 6.5);
-            const a = (isDark ? 0.105 : 0.16) * (1 - t * 0.42) * pulse;
-
-            const grad = tornadoCtx.createRadialGradient(cx + sway, y, rx * 0.06, cx + sway, y, rx);
-            if (isDark) {
-              grad.addColorStop(0, "rgba(240, 224, 248, " + (a * 1.45).toFixed(3) + ")");
-              grad.addColorStop(0.5, "rgba(170, 128, 190, " + (a * 0.72).toFixed(3) + ")");
-              grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-            } else {
-              grad.addColorStop(0, "rgba(255, 255, 255, " + (a * 2.1).toFixed(3) + ")");
-              grad.addColorStop(0.45, "rgba(128, 124, 118, " + (a * 1.05).toFixed(3) + ")");
-              grad.addColorStop(0.75, "rgba(150, 146, 138, " + (a * 0.35).toFixed(3) + ")");
-              grad.addColorStop(1, "rgba(255, 255, 255, 0)");
-            }
-            tornadoCtx.save();
-            tornadoCtx.translate(cx + sway, y);
-            tornadoCtx.scale(1, ry / Math.max(1, rx));
-            tornadoCtx.fillStyle = grad;
-            tornadoCtx.beginPath();
-            tornadoCtx.arc(0, 0, rx, 0, Math.PI * 2);
-            tornadoCtx.fill();
-            tornadoCtx.restore();
-          }
-
-          // 2. 14 spiral wind ribbons
-          const ribbonCount = 14;
-          for (let r = 0; r < ribbonCount; r++) {
-            const basePhase = (r / ribbonCount) * Math.PI * 2 + elapsed * (3.1 + (r % 3) * 0.45);
-            const ribbonSpan = 0.28 + (r % 4) * 0.08;
-            const headT = (elapsed * 0.48 + r / ribbonCount) % 1.12;
-            tornadoCtx.beginPath();
-            let started = false;
-            const segs = 26;
-            for (let sg = 0; sg <= segs; sg++) {
-              const u = sg / segs;
-              const t = headT - ribbonSpan * (1 - u);
-              if (t < 0 || t > 1) continue;
-              const y = bottomY + (topY - bottomY) * t;
-              const sway = Math.sin(t * 4.2 - elapsed * 3.6) * (16 + t * 34) * (1 - pTotal * 0.4);
-              const coneR = 32 + Math.pow(t, 1.48) * Math.min(w, hgt) * (0.50 + pTotal * 0.18);
-              const ang = basePhase + t * 7.8;
-              const x = cx + sway + Math.cos(ang) * coneR;
-              const yy = y + Math.sin(ang) * coneR * 0.20;
-              if (!started) {
-                tornadoCtx.moveTo(x, yy);
-                started = true;
-              } else {
-                tornadoCtx.lineTo(x, yy);
-              }
-            }
-            if (started) {
-              const frontWave = 0.5 + 0.5 * Math.sin(basePhase);
-              if (isDark) {
-                tornadoCtx.strokeStyle = "rgba(236, 218, 248, " + (0.14 + 0.24 * frontWave).toFixed(3) + ")";
-              } else {
-                tornadoCtx.strokeStyle = r % 2 === 0
-                  ? "rgba(76, 74, 70, " + (0.12 + 0.16 * frontWave).toFixed(3) + ")"
-                  : "rgba(255, 255, 255, " + (0.55 + 0.30 * frontWave).toFixed(3) + ")";
-              }
-              tornadoCtx.lineWidth = 1.8 + (r % 3) * 1.6;
-              tornadoCtx.lineCap = "round";
-              tornadoCtx.stroke();
-            }
-          }
-
-          // 3. 92 ascending corkscrew debris/dust particles
-          for (let i = 0; i < tornadoParticles.length; i++) {
-            const pt = tornadoParticles[i];
-            pt.height += pt.speed * dt;
-            if (pt.height > 1.04) pt.height -= 1.04;
-            const t = Math.max(0, Math.min(1, pt.height * climb));
-            const y = bottomY + (topY - bottomY) * t;
-            const sway = Math.sin(t * 4.2 - elapsed * 3.6) * (16 + t * 34) * (1 - pTotal * 0.4);
-            const coneR = (26 + Math.pow(t, 1.45) * Math.min(w, hgt) * (0.54 + pTotal * 0.2)) * (1 + pt.drift);
-            const ang = pt.phase + elapsed * pt.spin + t * 6.5;
-            const x = cx + sway + Math.cos(ang) * coneR;
-            const yy = y + Math.sin(ang) * coneR * 0.22;
-            const depthA = 0.45 + 0.55 * Math.sin(ang);
-            const edgeFade = Math.sin(t * Math.PI);
-            const a = pt.alpha * depthA * edgeFade * fadeOut;
-            if (a <= 0.02) continue;
-
-            const tx = -Math.sin(ang) * 14 * (0.4 + t * 0.7);
-            const ty = -8 - t * 14;
-            tornadoCtx.strokeStyle = isDark
-              ? "rgba(245, 234, 252, " + a.toFixed(3) + ")"
-              : "rgba(115, 110, 102, " + (a * 0.55).toFixed(3) + ")";
-            tornadoCtx.lineWidth = pt.size * (0.6 + t * 0.45);
-            tornadoCtx.lineCap = "round";
-            tornadoCtx.beginPath();
-            tornadoCtx.moveTo(x - tx * 0.45, yy - ty * 0.45);
-            tornadoCtx.lineTo(x + tx * 0.45, yy + ty * 0.45);
-            tornadoCtx.stroke();
-          }
-
-          tornadoCtx.restore();
-        }
 
         // Exact 3D helical funnel parameters & projection
         function getCardParams(index, scrollValue) {
@@ -3099,15 +2939,12 @@
           if (!s.introDone) {
             if (s.introStart === null) s.introStart = now;
             s.currentIntroElapsed = (now - s.introStart) * 0.001;
-            drawTornadoFX(s.currentIntroElapsed, dt);
             if (!s.uiRevealed && s.currentIntroElapsed > INTRO_UI_REVEAL) {
               s.uiRevealed = true;
               document.body.classList.remove("intro-playing");
             }
-            if (s.currentIntroElapsed >= INTRO_FX_END) {
+            if (s.currentIntroElapsed >= INTRO_DURATION) {
               s.introDone = true;
-              tornadoCtx.clearRect(0, 0, s.viewW, s.viewH);
-              tornadoCanvas.style.display = "none";
             }
           }
 
@@ -3330,7 +3167,6 @@
             ),
             h("div", { id: "vortex-core" })
           ),
-          h("canvas", { ref: tornadoCanvasRef, id: "tornado-canvas", "aria-hidden": "true" }),
           h("canvas", { ref: glCanvasRef, id: "gl-canvas", "aria-label": "Interactive 3D project spiral" })
         ),
         h(TopBar, {
