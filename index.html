@@ -206,12 +206,12 @@
       fill: none;
       stroke-width: 2;
       stroke-linecap: round;
-      opacity: 0.8;
-      will-change: stroke-dashoffset;
+      opacity: 0;
+      will-change: stroke-dashoffset, opacity;
     }
 
     [data-theme="dark"] .ring-fill {
-      opacity: 0.9;
+      opacity: 0;
     }
 
     #vortex-core {
@@ -242,6 +242,17 @@
           transparent 56%);
     }
 
+    /* Swirling bottom-to-top tornado intro atmosphere */
+    #tornado-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: block;
+      z-index: 1;
+    }
+
     /* ------------------------------------------------------------
      WEBGL SPIRAL CANVAS
      ------------------------------------------------------------ */
@@ -255,6 +266,18 @@
       touch-action: none;
       will-change: transform;
       transform: translateZ(0);
+      z-index: 2;
+    }
+
+    body.intro-playing .topbar,
+    body.intro-playing .hero-caption,
+    body.intro-playing .progress-ticks {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    .topbar {
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #gl-canvas.is-dragging {
@@ -1230,6 +1253,9 @@
       <div id="vortex-core"></div>
     </div>
 
+    <!-- Swirling tornado wind funnel atmosphere (auto-fades after intro) -->
+    <canvas id="tornado-canvas" aria-hidden="true"></canvas>
+
     <!-- GPU-accelerated 3D curved spiral canvas (pure WebGL) -->
     <canvas id="gl-canvas" aria-label="Interactive 3D project spiral"></canvas>
   </div>
@@ -1658,6 +1684,8 @@
       const html = document.documentElement;
       const body = document.body;
       const canvas = document.getElementById("gl-canvas");
+      const tornadoCanvas = document.getElementById("tornado-canvas");
+      const tornadoCtx = tornadoCanvas.getContext("2d");
       const raysEl = document.getElementById("vortex-rays");
       const ringsSvg = document.getElementById("rings-svg");
       const scrollDriver = document.getElementById("scroll-driver");
@@ -1841,7 +1869,22 @@
         return `rgb(${r}, ${g}, ${bl})`;
       }
 
-      function updateProgressRings(pos) {
+      let hasUserScrolled = false;
+      let ringsReveal = 0;
+
+      function markUserScrolled() {
+        hasUserScrolled = true;
+      }
+
+      function updateProgressRings(pos, dt) {
+        const revealTarget = hasUserScrolled ? 1 : 0;
+        ringsReveal += (revealTarget - ringsReveal) * (1 - Math.exp(-4.8 * dt));
+        if (ringsReveal < 0.002 && !hasUserScrolled) {
+          ringsReveal = 0;
+        }
+
+        const isDark = html.getAttribute("data-theme") === "dark";
+        const baseRingOpacity = isDark ? 0.9 : 0.8;
         const progress = Math.max(0, Math.min(1, pos / (COUNT - 1)));
         // Offset each ring color subtly backward along scroll so rings create a layered rainbow-tunnel wave
         for (let i = 0; i < ringItems.length; i++) {
@@ -1854,7 +1897,9 @@
 
           item.fill.style.strokeDashoffset = offset;
           item.fill.style.stroke = col;
-          item.fill.style.visibility = local > 0.002 ? "visible" : "hidden";
+          const visible = local > 0.002 && ringsReveal > 0.004;
+          item.fill.style.visibility = visible ? "visible" : "hidden";
+          item.fill.style.opacity = visible ? (baseRingOpacity * ringsReveal).toFixed(3) : "0";
         }
       }
 
@@ -1936,6 +1981,7 @@
         targetScrollPos = clampedTarget;
         dragVelocity = 0;
         scrollMomentumActive = true;
+        markUserScrolled();
       }
 
       function setActiveIndex(idx) {
@@ -2470,6 +2516,161 @@
         return tex;
       });
 
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const INTRO_DURATION = 2.65; // seconds from tight bottom vortex to full 3D card funnel
+      const INTRO_FX_END = 3.15;   // wind ribbons & rising debris finish fading cleanly
+      let introStart = null; // anchored on the very first painted rAF frame so intro never skips!
+      let introDone = prefersReduced;
+      let uiRevealed = prefersReduced;
+      if (!prefersReduced) {
+        body.classList.add("intro-playing");
+      } else {
+        tornadoCanvas.style.display = "none";
+      }
+
+      // Pre-seed 92 ascending corkscrew debris/dust motes for the bottom-to-top tornado funnel
+      const tornadoParticles = Array.from({ length: 92 }, (_, idx) => ({
+        phase: (idx / 92) * Math.PI * 2 + Math.random() * 1.1,
+        height: (idx / 92) * 0.92,
+        speed: 0.36 + Math.random() * 0.34,
+        spin: 3.6 + Math.random() * 3.0,
+        size: 1.4 + Math.random() * 2.8,
+        drift: (Math.random() - 0.5) * 0.24,
+        alpha: 0.32 + Math.random() * 0.52
+      }));
+
+      function drawTornadoFX(elapsed, dt) {
+        if (introDone) return;
+        const w = viewW;
+        const h = viewH;
+        const pTotal = Math.min(1, elapsed / INTRO_DURATION);
+        // Tornado tip climbs rapidly from bottom, holds dramatic swirling column, then opens smoothly
+        const climb = 1 - Math.pow(1 - Math.min(1, elapsed / 1.45), 2.8);
+        const fadeOut = 1 - smoothstep(1.9, INTRO_FX_END, elapsed);
+        if (fadeOut <= 0.002) {
+          tornadoCtx.clearRect(0, 0, w, h);
+          tornadoCanvas.style.display = "none";
+          return;
+        }
+
+        const isDark = html.getAttribute("data-theme") === "dark";
+        const cx = (w < 768 ? 0.50 : 0.505) * w;
+        const bottomY = h * 1.07;
+        const topY = h * (1.02 - 0.72 * climb);
+
+        tornadoCtx.clearRect(0, 0, w, h);
+        tornadoCtx.save();
+        tornadoCtx.globalAlpha = fadeOut;
+
+        // 1. Stacked volumetric swirling mist rings forming realistic flaring tornado funnel
+        const sliceCount = 26;
+        for (let i = 0; i < sliceCount; i++) {
+          const t = i / (sliceCount - 1); // 0 = bottom tight mouth, 1 = upper flaring crown
+          const y = bottomY + (topY - bottomY) * t;
+          // Organic gentle S-curve wind sway along column
+          const sway = Math.sin(t * 4.2 - elapsed * 3.6) * (16 + t * 34) * (1 - pTotal * 0.4);
+          const coneR = (28 + Math.pow(t, 1.55) * Math.min(w, h) * (0.48 + pTotal * 0.16));
+          const rx = coneR;
+          const ry = coneR * 0.24;
+          const pulse = 0.65 + 0.35 * Math.sin(elapsed * 5.2 - t * 6.5);
+          const a = (isDark ? 0.105 : 0.16) * (1 - t * 0.42) * pulse;
+
+          const grad = tornadoCtx.createRadialGradient(cx + sway, y, rx * 0.06, cx + sway, y, rx);
+          if (isDark) {
+            grad.addColorStop(0, `rgba(240, 224, 248, ${(a * 1.45).toFixed(3)})`);
+            grad.addColorStop(0.5, `rgba(170, 128, 190, ${(a * 0.72).toFixed(3)})`);
+            grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          } else {
+            grad.addColorStop(0, `rgba(255, 255, 255, ${(a * 2.1).toFixed(3)})`);
+            grad.addColorStop(0.45, `rgba(128, 124, 118, ${(a * 1.05).toFixed(3)})`);
+            grad.addColorStop(0.75, `rgba(150, 146, 138, ${(a * 0.35).toFixed(3)})`);
+            grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+          }
+          tornadoCtx.save();
+          tornadoCtx.translate(cx + sway, y);
+          tornadoCtx.scale(1, ry / Math.max(1, rx));
+          tornadoCtx.fillStyle = grad;
+          tornadoCtx.beginPath();
+          tornadoCtx.arc(0, 0, rx, 0, Math.PI * 2);
+          tornadoCtx.fill();
+          tornadoCtx.restore();
+        }
+
+        // 2. Tapering corkscrew wind ribbons spiraling rapidly bottom → top
+        const ribbonCount = 14;
+        for (let r = 0; r < ribbonCount; r++) {
+          const basePhase = (r / ribbonCount) * Math.PI * 2 + elapsed * (3.1 + (r % 3) * 0.45);
+          const ribbonSpan = 0.28 + (r % 4) * 0.08;
+          const headT = ((elapsed * 0.48 + r / ribbonCount) % 1.12);
+          tornadoCtx.beginPath();
+          let started = false;
+          const segs = 26;
+          for (let s = 0; s <= segs; s++) {
+            const u = s / segs;
+            const t = headT - ribbonSpan * (1 - u);
+            if (t < 0 || t > 1) continue;
+            const y = bottomY + (topY - bottomY) * t;
+            const sway = Math.sin(t * 4.2 - elapsed * 3.6) * (16 + t * 34) * (1 - pTotal * 0.4);
+            const coneR = 32 + Math.pow(t, 1.48) * Math.min(w, h) * (0.50 + pTotal * 0.18);
+            const ang = basePhase + t * 7.8;
+            const x = cx + sway + Math.cos(ang) * coneR;
+            const yy = y + Math.sin(ang) * coneR * 0.20;
+            if (!started) {
+              tornadoCtx.moveTo(x, yy);
+              started = true;
+            } else {
+              tornadoCtx.lineTo(x, yy);
+            }
+          }
+          if (started) {
+            const frontWave = 0.5 + 0.5 * Math.sin(basePhase);
+            if (isDark) {
+              tornadoCtx.strokeStyle = `rgba(236, 218, 248, ${(0.14 + 0.24 * frontWave).toFixed(3)})`;
+            } else {
+              // Alternate soft charcoal-mist shadow bands with bright white wind highlights for real 3D tornado depth
+              tornadoCtx.strokeStyle = r % 2 === 0
+                ? `rgba(76, 74, 70, ${(0.12 + 0.16 * frontWave).toFixed(3)})`
+                : `rgba(255, 255, 255, ${(0.55 + 0.30 * frontWave).toFixed(3)})`;
+            }
+            tornadoCtx.lineWidth = 1.8 + (r % 3) * 1.6;
+            tornadoCtx.lineCap = "round";
+            tornadoCtx.stroke();
+          }
+        }
+
+        // 3. Ascending swirling dust & wind-streak particles
+        for (let i = 0; i < tornadoParticles.length; i++) {
+          const pt = tornadoParticles[i];
+          pt.height += pt.speed * dt;
+          if (pt.height > 1.04) pt.height -= 1.04;
+          const t = Math.max(0, Math.min(1, pt.height * climb));
+          const y = bottomY + (topY - bottomY) * t;
+          const sway = Math.sin(t * 4.2 - elapsed * 3.6) * (16 + t * 34) * (1 - pTotal * 0.4);
+          const coneR = (26 + Math.pow(t, 1.45) * Math.min(w, h) * (0.54 + pTotal * 0.2)) * (1 + pt.drift);
+          const ang = pt.phase + elapsed * pt.spin + t * 6.5;
+          const x = cx + sway + Math.cos(ang) * coneR;
+          const yy = y + Math.sin(ang) * coneR * 0.22;
+          const depthA = 0.45 + 0.55 * Math.sin(ang);
+          const edgeFade = Math.sin(t * Math.PI);
+          const a = pt.alpha * depthA * edgeFade * fadeOut;
+          if (a <= 0.02) continue;
+
+          const tx = -Math.sin(ang) * 14 * (0.4 + t * 0.7);
+          const ty = -8 - t * 14;
+          tornadoCtx.strokeStyle = isDark
+            ? `rgba(245, 234, 252, ${a.toFixed(3)})`
+            : `rgba(115, 110, 102, ${(a * 0.55).toFixed(3)})`;
+          tornadoCtx.lineWidth = pt.size * (0.6 + t * 0.45);
+          tornadoCtx.lineCap = "round";
+          tornadoCtx.beginPath();
+          tornadoCtx.moveTo(x - tx * 0.45, yy - ty * 0.45);
+          tornadoCtx.lineTo(x + tx * 0.45, yy + ty * 0.45);
+          tornadoCtx.stroke();
+        }
+
+        tornadoCtx.restore();
+      }
+
       function resize() {
         viewW = window.innerWidth;
         viewH = window.innerHeight;
@@ -2477,6 +2678,9 @@
         cachedMaxScrollY = Math.max(1, scrollDriver.offsetHeight - viewH);
         canvas.width = Math.round(viewW * dpr);
         canvas.height = Math.round(viewH * dpr);
+        tornadoCanvas.width = Math.round(viewW * dpr);
+        tornadoCanvas.height = Math.round(viewH * dpr);
+        tornadoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform2f(locRes, viewW, viewH);
       }
@@ -2495,22 +2699,50 @@
         return t * t * (3 - 2 * t);
       }
 
+      let currentIntroElapsed = prefersReduced ? INTRO_FX_END : 0;
+
       function getCardParams(index, scrollValue) {
         const d = wrapDelta(index - scrollValue);
         const isMobile = viewW < 768;
         const unit = isMobile ? Math.min(viewW * 0.88, viewH * 0.62) : Math.min(viewW * 0.60, viewH * 0.96);
-        const cx = isMobile ? viewW * 0.50 : viewW * 0.505;
-        const cy = isMobile ? viewH * 0.45 : viewH * 0.545;
+        let cx = isMobile ? viewW * 0.50 : viewW * 0.505;
+        let cy = isMobile ? viewH * 0.45 : viewH * 0.545;
+
+        // Per-card staggered bottom-to-top tornado intro progress (0 = coiled at bottom, 1 = settled in funnel)
+        let tornadoRem = 0;
+        let pCard = 1;
+        if (!introDone) {
+          // Stagger release from front/lower cards inward along the swirling column
+          const staggerOrder = ((d + 2.8) % COUNT) / COUNT;
+          const cardDelay = staggerOrder * 0.58;
+          const cardDur = 1.95;
+          const rawP = Math.max(0, Math.min(1, (currentIntroElapsed - cardDelay) / cardDur));
+          // Smooth tornado lift: brisk upward takeoff, long graceful swirling settle
+          pCard = 1 - Math.pow(1 - rawP, 3.2);
+          tornadoRem = 1 - pCard;
+
+          // Rise smoothly from tight bottom mouth (122% height) upward to vortex center
+          const startY = viewH * 1.18;
+          cy = startY + (cy - startY) * pCard;
+          // Gentle horizontal wind sway as the funnel climbs upward
+          cx += Math.sin(pCard * Math.PI * 2.2 + d * 0.35) * (isMobile ? 22 : 44) * tornadoRem;
+        }
 
         // Tight 3D helical funnel winding counter-clockwise into the radiant portal!
-        const theta = (isMobile ? 0.25 : -0.02) - d * 0.86;
-        // Funnel wall gently tapers slightly while marching deep into +Z (perspective creates dramatic shrinkage!)
-        const R3D = unit * (isMobile ? 0.52 : 0.57) * (1 - Math.max(-1, d) * 0.016);
+        // During intro, add ~1.65 full corkscrew revolutions unwinding smoothly into exact final slot
+        const swirlSpin = tornadoRem * tornadoRem * 10.4;
+        const theta = (isMobile ? 0.25 : -0.02) - d * 0.86 - swirlSpin;
+
+        // Radius flares from tight narrow tornado tip (0.10x) outward into wide 3D vortex crown (1.0x)
+        const radFlare = 0.10 + 0.90 * Math.pow(pCard, 1.35);
+        const R3D = unit * (isMobile ? 0.52 : 0.57) * (1 - Math.max(-1, d) * 0.016) * radFlare;
         const focal = isMobile ? 780 : 980;
-        const zCenter = d * (isMobile ? 165 : 222);
+        // Cards start slightly stacked deep inside the funnel column & pull cleanly into depth spacing
+        const zCenter = d * (isMobile ? 165 : 222) + tornadoRem * (180 + Math.abs(d) * 55);
 
         const hoverBoost = 1 + hoverScales[index] * 0.065;
-        const cardH3D = unit * (isMobile ? 0.285 : 0.285) * hoverBoost;
+        const introScale = 0.22 + 0.78 * pCard;
+        const cardH3D = unit * (isMobile ? 0.285 : 0.285) * hoverBoost * introScale;
         const cardW3D = cardH3D * 1.58;
 
         // Depth mist: front cards crisp & saturated, deeper tunnel cards melt into pastel portal glow!
@@ -2525,6 +2757,9 @@
         }
         if (d < -0.65) {
           alpha *= 1 - smoothstep(-0.65, -1.95, d);
+        }
+        if (!introDone) {
+          alpha *= smoothstep(0.0, 0.24, pCard);
         }
         if (hoverScales[index] > 0.01) {
           alpha = Math.min(1, alpha + hoverScales[index] * 0.25);
@@ -2544,8 +2779,8 @@
         const dT = -lx * sinT + ly * cosT;     // tangential along ring
 
         // Cylindrical arc wrap (curves top & bottom cleanly along the tunnel rim)
-        const rWrap = Math.max(70, p.R3D + dR * 0.88);
-        const angWrap = p.theta + (dT / Math.max(p.R3D, 90)) * 0.90;
+        const rWrap = Math.max(16, p.R3D + dR * 0.88);
+        const angWrap = p.theta + (dT / Math.max(p.R3D, 42)) * 0.90;
 
         // Blend gentle upright orientation so text remains effortlessly readable at every angle
         const wx = Math.cos(angWrap) * rWrap;
@@ -2667,6 +2902,7 @@
         targetScrollPos = Math.max(0, Math.min(COUNT - 1, targetScrollPos + step));
         dragVelocity = 0;
         scrollMomentumActive = true;
+        markUserScrolled();
       }, { passive: false });
 
       // Keep direct scrollbar-thumb dragging working smoothly too
@@ -2680,6 +2916,7 @@
         targetScrollPos = Math.max(0, Math.min(COUNT - 1, progress * (COUNT - 1)));
         dragVelocity = 0;
         scrollMomentumActive = false;
+        markUserScrolled();
       }, { passive: true });
 
       window.addEventListener("mousemove", (e) => {
@@ -2699,6 +2936,7 @@
           targetScrollPos = Math.max(0, Math.min(COUNT - 1, targetScrollPos + delta));
           dragVelocity = dragVelocity * 0.45 + (delta / dtm) * 0.55;
           scrollMomentumActive = true;
+          if (dragMoved > 4) markUserScrolled();
           dragStartX = e.clientX;
           dragStartY = e.clientY;
         }
@@ -2760,6 +2998,7 @@
         targetScrollPos = Math.max(0, Math.min(COUNT - 1, targetScrollPos + delta));
         dragVelocity = dragVelocity * 0.45 + (delta / dtm) * 0.55;
         scrollMomentumActive = true;
+        if (dragMoved > 4) markUserScrolled();
         dragStartX = t.clientX;
         dragStartY = t.clientY;
       }, { passive: true });
@@ -2797,6 +3036,22 @@
         const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
         lastTime = now;
 
+        // Advance bottom-to-top tornado intro timeline (starts cleanly on first painted frame)
+        if (!introDone) {
+          if (introStart === null) introStart = now;
+          currentIntroElapsed = (now - introStart) * 0.001;
+          drawTornadoFX(currentIntroElapsed, dt);
+          if (!uiRevealed && currentIntroElapsed > 1.72) {
+            uiRevealed = true;
+            body.classList.remove("intro-playing");
+          }
+          if (currentIntroElapsed >= INTRO_FX_END) {
+            introDone = true;
+            tornadoCtx.clearRect(0, 0, viewW, viewH);
+            tornadoCanvas.style.display = "none";
+          }
+        }
+
         // Inertial coasting velocity after drag/touch fling
         if (!isDragging && Math.abs(dragVelocity) > 0.002) {
           targetScrollPos = Math.max(0, Math.min(COUNT - 1, targetScrollPos + dragVelocity * dt));
@@ -2827,12 +3082,13 @@
         const targetDim = isDetailOpen ? 1 : 0;
         detailDim += (targetDim - detailDim) * (1 - Math.exp(-7.5 * dt));
 
-        // Ultra-cheap GPU transform rotation on pre-baked starburst canvas
-        const rayDeg = (scrollPos * 7.5 + now * 0.0035) % 360;
+        // Ultra-cheap GPU transform rotation on pre-baked starburst canvas (extra fast spin during tornado intro!)
+        const introBoostDeg = introDone ? 0 : Math.pow(Math.max(0, 1 - currentIntroElapsed / INTRO_DURATION), 2) * 260;
+        const rayDeg = (scrollPos * 7.5 + now * 0.0035 + introBoostDeg) % 360;
         raysEl.style.transform = `translate3d(-50%, -50%, 0) rotate(${rayDeg.toFixed(2)}deg)`;
 
-        // Gradually fill concentric background rings with color matching smooth scroll progress
-        updateProgressRings(scrollPos);
+        // Gradually fill concentric background rings only AFTER the user scrolls (hidden during tornado intro)
+        updateProgressRings(scrollPos, dt);
 
         // Update active project index with small midpoint hysteresis so caption never flickers
         if (!isDetailOpen) {
