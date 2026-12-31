@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet" />
   <style>
-    /* ------------------------------------------------------------
+    /* -----------------------------------------------------------
      DESIGN TOKENS — LIGHT (default) & DARK
      ------------------------------------------------------------ */
     :root,
@@ -2632,7 +2632,7 @@
       }
 
       // Exact screen-space quad hit-test matching the real 3D perspective funnel!
-      const hitCorners = [[0,0],[0,0],[0,0],[0,0]];
+      const hitCorners = [[0, 0], [0, 0], [0, 0], [0, 0]];
       const hitCandidates = Array.from({ length: COUNT }, (_, i) => ({ i, p: null }));
 
       function pointInQuad(px, py, q) {
