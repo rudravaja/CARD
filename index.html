@@ -784,35 +784,33 @@
     }
 
     /* ------------------------------------------------------------
-     INDEX DROPDOWN PANEL (ANCHORED RIGHT UNDER INDEX BUTTON)
+     LEFT INDEX DRAWER (MATCHING REFERENCE 00:00:32)
      ------------------------------------------------------------ */
     .index-drawer {
       position: fixed;
-      top: 72px;
-      right: 36px;
-      left: auto;
-      transform-origin: top right;
-      transform: translateY(-10px) scale(0.96);
-      width: min(390px, calc(100vw - 72px));
-      max-height: min(620px, calc(100vh - 120px));
+      left: 36px;
+      top: 50%;
+      transform: translateY(-50%) translateX(-20px);
+      width: min(440px, calc(100vw - 72px));
+      max-height: min(640px, calc(100vh - 150px));
       overflow-y: auto;
-      padding: 10px 8px;
+      padding: 12px 10px;
       border-radius: 14px;
       background: var(--drawer-bg);
       border: 1px solid var(--drawer-border);
       box-shadow: var(--drawer-shadow);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      z-index: 45;
+      z-index: 35;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color var(--theme-transition), border-color var(--theme-transition);
+      transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), background-color var(--theme-transition), border-color var(--theme-transition);
     }
 
     body.index-open .index-drawer {
       opacity: 1;
       pointer-events: auto;
-      transform: translateY(0) scale(1);
+      transform: translateY(-50%) translateX(0);
     }
 
     .index-row {
@@ -924,13 +922,13 @@
         transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
     }
 
-    .detail-panel > * {
+    .detail-panel>* {
       opacity: 0;
       transform: translateY(14px);
       transition: opacity 0.2s ease, transform 0.28s ease;
     }
 
-    body.detail-open .detail-panel > * {
+    body.detail-open .detail-panel>* {
       opacity: 1;
       transform: translateY(0);
       transition:
@@ -938,14 +936,37 @@
         transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    body.detail-open .detail-panel > :nth-child(1) { transition-delay: 0.16s; }
-    body.detail-open .detail-panel > :nth-child(2) { transition-delay: 0.21s; }
-    body.detail-open .detail-panel > :nth-child(3) { transition-delay: 0.25s; }
-    body.detail-open .detail-panel > :nth-child(4) { transition-delay: 0.29s; }
-    body.detail-open .detail-panel > :nth-child(5) { transition-delay: 0.32s; }
-    body.detail-open .detail-panel > :nth-child(6) { transition-delay: 0.35s; }
-    body.detail-open .detail-panel > :nth-child(7) { transition-delay: 0.38s; }
-    body.detail-open .detail-panel > :nth-child(8) { transition-delay: 0.42s; }
+    body.detail-open .detail-panel> :nth-child(1) {
+      transition-delay: 0.16s;
+    }
+
+    body.detail-open .detail-panel> :nth-child(2) {
+      transition-delay: 0.21s;
+    }
+
+    body.detail-open .detail-panel> :nth-child(3) {
+      transition-delay: 0.25s;
+    }
+
+    body.detail-open .detail-panel> :nth-child(4) {
+      transition-delay: 0.29s;
+    }
+
+    body.detail-open .detail-panel> :nth-child(5) {
+      transition-delay: 0.32s;
+    }
+
+    body.detail-open .detail-panel> :nth-child(6) {
+      transition-delay: 0.35s;
+    }
+
+    body.detail-open .detail-panel> :nth-child(7) {
+      transition-delay: 0.38s;
+    }
+
+    body.detail-open .detail-panel> :nth-child(8) {
+      transition-delay: 0.42s;
+    }
 
     .detail-eyebrow {
       display: inline-flex;
@@ -1298,11 +1319,9 @@
       }
 
       .index-drawer {
-        top: 64px;
-        right: 20px;
         left: 20px;
-        width: auto;
-        max-height: calc(100vh - 96px);
+        width: calc(100vw - 40px);
+        max-height: 60vh;
       }
 
       .contact-popover {
@@ -2180,30 +2199,6 @@
               )
             ),
             h("button", {
-              className: "pill-btn icon-only" + (showRingBorders ? " is-active" : ""),
-              id: "rings-toggle",
-              type: "button",
-              "aria-label": showRingBorders ? "Hide background ring borders" : "Show background ring borders",
-              "aria-pressed": String(showRingBorders),
-              title: showRingBorders ? "Ring borders: On" : "Ring borders: Off",
-              onClick: onToggleRings
-            },
-              h("svg", {
-                width: 15,
-                height: 15,
-                viewBox: "0 0 24 24",
-                fill: "none",
-                stroke: "currentColor",
-                strokeWidth: 1.9,
-                strokeLinecap: "round",
-                strokeLinejoin: "round"
-              },
-                h("circle", { cx: 12, cy: 12, r: 9 }),
-                h("circle", { cx: 12, cy: 12, r: 4.5 }),
-                showRingBorders ? null : h("path", { d: "M4 20L20 4" })
-              )
-            ),
-            h("button", {
               ref: indexBtnRef,
               className: "pill-btn" + (isIndexOpen ? " is-active" : ""),
               id: "index-toggle",
@@ -2966,8 +2961,8 @@
           }
 
           const swirlSpin = tornadoRem * tornadoRem * 1.65;
-          const baseTheta = isMobile ? -2.48 : -2.54;
-          const stepTheta = 0.80;
+          const baseTheta = isMobile ? -2.48 : -2.56;
+          const stepTheta = 0.78;
           const radFlare = 1.0 + tornadoRem * 0.34;
           const hover = s.hoverScales[index];
           const hoverEase = easeOutCubic(Math.max(0, Math.min(1, hover)));
@@ -2977,10 +2972,10 @@
           const introScale = 1.0 + tornadoRem * 0.36;
 
           const theta = baseTheta - d * stepTheta - swirlSpin;
-          // Near-constant 3D cylinder radius so every card curves cleanly around the sun without wedge pinch
-          const logSpiral = Math.exp(-Math.max(-0.5, d) * 0.015);
+          // Pure near-constant 3D cylinder radius so inner cards shrink cleanly by perspective (zero wedge pinch!)
+          const logSpiral = Math.exp(-Math.max(-0.5, d) * 0.008);
           const bgRecede = (s.detailIndex === index) ? 0 : s.detailDim;
-          const R3D = unit * (isMobile ? 0.525 : 0.595) * logSpiral * radFlare * (1 + bgRecede * 0.085);
+          const R3D = unit * (isMobile ? 0.52 : 0.59) * logSpiral * radFlare * (1 + bgRecede * 0.085);
           const ellipX = isMobile ? 1.02 : 1.04;
           const ellipY = isMobile ? 1.04 : 1.09;
           const cyOffset = isMobile ? unit * 0.02 : unit * 0.03;
@@ -2994,7 +2989,7 @@
           const zCenter = d * (isMobile ? 148 : 172) + introZ + upwardDepthZ + bgRecede * 140 - hoverEase * 92;
           const cx = baseCx;
           const cy = baseCy + cyOffset;
-          const cardH3D = unit * (0.268 + activeFocus * 0.046) * hoverBoost * introScale;
+          const cardH3D = unit * (0.275 + activeFocus * 0.048) * hoverBoost * introScale;
           const cardW3D = cardH3D * 1.56;
           const exitFlat = d < 0 ? smoothstep(0.0, -1.1, d) * 0.5 : 0;
 
@@ -3040,15 +3035,13 @@
           const tNorm = Math.max(-1, Math.min(1, dT / halfT));
           const radialNorm = Math.max(-1, Math.min(1, dR / halfRadial));
 
-          // True concentric ring arc (Rbend = 1.08 * R3D) with damped radial fan (0.52 * dAng):
-          // Strong, unmistakable curved arch on EVERY card around the sun with zero inner-edge pinch!
-          const Rbend = Math.max(p.R3D * 1.08, 120);
+          // True isometric concentric arc around the sun center (Rbend = R3D * 1.92):
+          // Zero squishing, zero pie-slice distortion, clean gentle editorial curvature across all 360°!
+          const Rbend = Math.max(p.R3D * 1.92, 180);
           const dAng = dT / Rbend;
-          const cxArc = Math.cos(p.theta + dAng) * Rbend - cosT * Rbend;
-          const cyArc = Math.sin(p.theta + dAng) * Rbend - sinT * Rbend;
-          const dAngRad = dAng * 0.52;
-          const arcX = cxArc + Math.cos(p.theta + dAngRad) * dR;
-          const arcY = cyArc + Math.sin(p.theta + dAngRad) * dR;
+          const rLocal = Rbend + dR;
+          const arcX = Math.cos(p.theta + dAng) * rLocal - cosT * Rbend;
+          const arcY = Math.sin(p.theta + dAng) * rLocal - sinT * Rbend;
           const localX = lx + (arcX - lx) * bendFactor;
           const localY = ly + (arcY - ly) * bendFactor;
 
@@ -3062,8 +3055,8 @@
                        s.tiltY * 10 * (0.28 + 0.72 * parallaxMul) + hTiltY * p.cardH3D * 0.05;
 
           // Gentle cone depth tilt: inner edge recedes subtly toward the sun while outer edge lifts forward
-          const zRadial = -radialNorm * p.cardW3D * (0.055 * bendFactor + curl * 0.025 * morphUnroll);
-          const zArc = -(tNorm * tNorm) * p.cardW3D * (0.032 * bendFactor + curl * 0.015 * morphUnroll);
+          const zRadial = -radialNorm * p.cardW3D * (0.062 * bendFactor + curl * 0.025 * morphUnroll);
+          const zArc = -(tNorm * tNorm) * p.cardW3D * (0.028 * bendFactor + curl * 0.015 * morphUnroll);
           const tiltZ = (-lx * hTiltX + ly * hTiltY) * 0.65;
           const sz3D = p.zCenter + zRadial + zArc + tiltZ;
 
@@ -3676,7 +3669,6 @@
             gl.uniform1f(locTheta, params.theta);
             gl.drawElements(gl.TRIANGLES, INDICES_PER_CARD, gl.UNSIGNED_SHORT, 0);
           }
-
           rafId = requestAnimationFrame(frame);
         }
 
