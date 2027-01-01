@@ -2061,9 +2061,9 @@
     const MESH_ROWS = 18;
     const VERTS_PER_CARD = (MESH_COLS + 1) * (MESH_ROWS + 1);
     const INDICES_PER_CARD = MESH_COLS * MESH_ROWS * 6;
-    const INTRO_DURATION = 2.65;
-    const INTRO_FX_END = 3.15;
-    const INTRO_UI_REVEAL = 1.72;
+    const INTRO_DURATION = 2.4;
+    const INTRO_FX_END = 2.95;
+    const INTRO_UI_REVEAL = 1.45;
 
     /* ------------------------------------------------------------
        3. REACT UI COMPONENTS
@@ -2472,10 +2472,14 @@
         detailMorphs: new Float32Array(COUNT),
         detailDim: 0,
         hoverScales: new Float32Array(COUNT),
+        hoverVels: new Float32Array(COUNT),
+        anyHoverDim: 0,
         hoverShines: new Float32Array(COUNT).fill(-0.35),
         prevHoveredIndex: -1,
         hoveredIndex: -1,
         hoveredIndexFromDrawer: -1,
+        mobileSelectedIndex: -1,
+        pointerInside: true,
         pointerX: window.innerWidth * 0.5,
         pointerY: window.innerHeight * 0.5,
         pillX: window.innerWidth * 0.5,
@@ -2881,8 +2885,8 @@
         syncNativeScrollbar(INITIAL_INDEX, true);
 
         // Exact 3D circular orbital funnel parameters & projection
-        // Active card (d = 0) sits at upper-left foreground; next card (d = 1) sits at bottom-left
-        // Scrolling down decreases d so cards travel upward along the curved left arc around the central light
+        // Intro: cards begin closer to the viewer (forward Z, larger scale, wider flare) and smoothly
+        // recede backward in coordinated 3D motion to settle into their curved circular orbit.
         function getCardParams(index, scrollValue) {
           const d = wrapDelta(index - scrollValue);
           const isMobile = s.viewW < 768;
@@ -2890,54 +2894,60 @@
           const baseCx = s.viewW * 0.50;
           const baseCy = isMobile ? s.viewH * 0.45 : s.viewH * 0.50;
 
-          // Pure orbital settle around the central focal point (no vertical bottom-to-top slide)
           let tornadoRem = 0;
           let pCard = 1;
           if (!s.introDone) {
-            const rawP = Math.max(0, Math.min(1, s.currentIntroElapsed / INTRO_DURATION));
-            pCard = 1 - Math.pow(1 - rawP, 3.0);
+            const stagger = Math.min(0.42, Math.max(0, d + 0.6) * 0.042);
+            const rawP = Math.max(0, Math.min(1, (s.currentIntroElapsed - stagger) / (INTRO_DURATION - 0.35)));
+            // Silky quintic ease-out for cinematic forward-to-backward settle
+            pCard = 1 - Math.pow(1 - rawP, 4.0);
             tornadoRem = 1 - pCard;
           }
 
-          const swirlSpin = tornadoRem * tornadoRem * 2.1;
-          const baseTheta = isMobile ? -2.62 : -2.68;
-          const stepTheta = 0.68;
-          const radFlare = 0.30 + 0.70 * Math.pow(pCard, 1.2);
+          const swirlSpin = tornadoRem * tornadoRem * 1.65;
+          const baseTheta = isMobile ? -2.62 : -2.66;
+          const stepTheta = 0.66;
+          const radFlare = 1.0 + tornadoRem * 0.36;
           const hover = s.hoverScales[index];
-          const focal = isMobile ? 780 : 980;
-          const activeFocus = Math.exp(-(d * d) / 0.85);
-          const hoverBoost = 1 + hover * 0.065;
-          const introScale = 0.45 + 0.55 * pCard;
+          const hoverEase = easeOutCubic(Math.max(0, Math.min(1, hover)));
+          const focal = isMobile ? 780 : 960;
+          const activeFocus = Math.exp(-(d * d) / 0.88);
+          const hoverBoost = 1 + hoverEase * 0.125;
+          const introScale = 1.0 + tornadoRem * 0.38;
 
           const theta = baseTheta - d * stepTheta - swirlSpin;
-          // True logarithmic spiral sized so incoming bottom cards physically enter from below the bottom
-          // viewport edge (~72-85% hidden at d=2..3) and glide smoothly upward along the curved 3D path
-          const logSpiral = Math.exp(-Math.max(-0.6, d) * 0.082);
-          const R3D = unit * (isMobile ? 0.50 : 0.57) * logSpiral * radFlare;
-          const ellipX = isMobile ? 1.08 : 1.18;
-          const ellipY = isMobile ? 1.38 : 1.56;
-          const cyOffset = isMobile ? unit * 0.08 : unit * 0.13;
-          const zCenter = d * (isMobile ? 148 : 178) + tornadoRem * 120 - hover * 34;
+          // Logarithmic spiral around the glowing central sun for balanced radial framing
+          const logSpiral = Math.exp(-Math.max(-0.55, d) * 0.105);
+          const R3D = unit * (isMobile ? 0.49 : 0.56) * logSpiral * radFlare;
+          const ellipX = isMobile ? 1.06 : 1.12;
+          const ellipY = isMobile ? 1.24 : 1.34;
+          const cyOffset = isMobile ? unit * 0.04 : unit * 0.06;
+          // Intro pulls the entire layout forward (-Z) then recedes smoothly backward into resting orbit
+          const introZ = -tornadoRem * (isMobile ? 220 : 280) - tornadoRem * Math.max(0, d) * 18;
+          const zCenter = d * (isMobile ? 142 : 165) + introZ - hoverEase * 98;
           const cx = baseCx;
           const cy = baseCy + cyOffset;
-          const cardH3D = unit * (0.265 + activeFocus * 0.042) * hoverBoost * introScale;
+          const cardH3D = unit * (0.268 + activeFocus * 0.046) * hoverBoost * introScale;
           const cardW3D = cardH3D * 1.58;
           // Smoothly flatten cards as they sweep past d = 0 toward the camera
           const exitFlat = d < 0 ? smoothstep(0.0, -1.35, d) : 0;
 
-          const exitFog = d < -0.2 ? smoothstep(-0.2, -1.35, d) * 0.44 : 0;
-          let fog = Math.max(smoothstep(1.8, 8.2, d) * 0.72, exitFog);
-          if (hover > 0.01) {
-            fog *= 1 - hover * 0.55;
+          const exitFog = d < -0.2 ? smoothstep(-0.2, -1.35, d) * 0.42 : 0;
+          let fog = Math.max(smoothstep(1.6, 8.0, d) * 0.72, exitFog);
+          const otherDeemph = Math.max(0, s.anyHoverDim * (1 - hoverEase));
+          fog = Math.min(0.84, fog + otherDeemph * 0.11);
+          if (hoverEase > 0.01) {
+            fog *= 1 - hoverEase * 0.85;
           }
 
           let alpha = 1;
-          if (d > 4.8) alpha = 1 - smoothstep(4.8, 10.6, d);
+          if (d > 4.6) alpha = 1 - smoothstep(4.6, 10.4, d);
           if (d < -0.3) alpha *= 1 - smoothstep(-0.3, -1.35, d);
-          if (!s.introDone) alpha *= smoothstep(0.0, 0.32, pCard);
-          if (hover > 0.01) alpha = Math.min(1, alpha + hover * 0.25);
+          if (!s.introDone) alpha *= smoothstep(0.0, 0.24, pCard);
+          if (otherDeemph > 0.002) alpha *= 1 - otherDeemph * 0.16;
+          if (hoverEase > 0.01) alpha = Math.min(1, alpha + hoverEase * 0.35);
 
-          return { d, cx, cy, theta, R3D, ellipX, ellipY, focal, zCenter, cardW3D, cardH3D, exitFlat, fog, alpha, hover };
+          return { d, cx, cy, theta, R3D, ellipX, ellipY, focal, zCenter, cardW3D, cardH3D, exitFlat, fog, alpha, hover: hoverEase };
         }
 
         function projectVertex(p, u, v, morph, out) {
@@ -2967,10 +2977,10 @@
           const radialNorm = Math.max(-1, Math.min(1, dR / halfRadial));
           const edgeLift = tNorm * tNorm;
 
-          // Polar wrap aligned smoothly along the logarithmic spiral curve (keeps cards upright & rectangular proportions intact)
-          const angMul = (0.84 - curl * 0.14) * bendFactor;
-          const wrapAmt = (0.82 - curl * 0.22) * bendFactor;
-          const arcInward = edgeLift * p.cardH3D * (0.095 * bendFactor + curl * 0.035 * morphUnroll);
+          // Polar wrap aligned smoothly along the logarithmic spiral curve (keeps cards upright & sculpted)
+          const angMul = (0.86 - curl * 0.28) * bendFactor;
+          const wrapAmt = (0.88 - curl * 0.34) * bendFactor;
+          const arcInward = edgeLift * p.cardH3D * (0.112 * bendFactor + curl * 0.022 * morphUnroll);
           const rWrap = Math.max(16, p.R3D + dR * (0.90 + 0.10 * (1 - bendFactor)) - arcInward);
           const angWrap = p.theta + (dT / Math.max(p.R3D, 42)) * angMul;
           const wx = Math.cos(angWrap) * rWrap;
@@ -2981,13 +2991,17 @@
           // Shift card center onto the expanding elliptical spiral path while keeping local curvature undistorted
           const ellipOffX = cosT * p.R3D * (p.ellipX - 1);
           const ellipOffY = sinT * p.R3D * (p.ellipY - 1);
-          const sx3D = ux + (wx - ux) * wrapAmt + ellipOffX;
-          const sy3D = uy + (wy - uy) * wrapAmt + ellipOffY;
+          // Subtle pointer-follow 3D tilt when hovering a card in orbit
+          const hTiltX = s.tiltX * curl * 0.11;
+          const hTiltY = s.tiltY * curl * 0.09;
+          const sx3D = ux + (wx - ux) * wrapAmt + ellipOffX + hTiltX * p.cardW3D * 0.06;
+          const sy3D = uy + (wy - uy) * wrapAmt + ellipOffY + hTiltY * p.cardH3D * 0.06;
 
           // Consistent depth curve: recessed center belly, lifted wings (-Z), gentle outward radial flare
-          const curveZ = -edgeLift * p.cardW3D * (0.088 * bendFactor + curl * 0.052 * morphUnroll);
-          const zRadialFlare = -radialNorm * p.cardH3D * (0.14 * bendFactor + curl * 0.06 * morphUnroll);
-          const sz3D = p.zCenter + curveZ + zRadialFlare;
+          const curveZ = -edgeLift * p.cardW3D * (0.102 * bendFactor + curl * 0.028 * morphUnroll);
+          const zRadialFlare = -radialNorm * p.cardH3D * (0.155 * bendFactor + curl * 0.03 * morphUnroll);
+          const tiltZ = (-lx * hTiltX + ly * hTiltY) * 0.65;
+          const sz3D = p.zCenter + curveZ + zRadialFlare + tiltZ;
 
           if (morph <= 0.0001) {
             const persp = p.focal / Math.max(110, p.focal + sz3D);
@@ -3121,6 +3135,7 @@
         }
 
         function onMouseMove(e) {
+          s.pointerInside = true;
           s.pointerX = e.clientX;
           s.pointerY = e.clientY;
           s.normMouseX = (e.clientX / s.viewW) * 2 - 1;
@@ -3198,13 +3213,38 @@
           s.dragStartY = t.clientY;
         }
 
+        function onPointerLeaveViewport() {
+          s.pointerInside = false;
+          s.normMouseX = 0;
+          s.normMouseY = 0;
+        }
+
+        function onWindowBlur() {
+          s.pointerInside = false;
+          s.isDragging = false;
+          s.normMouseX = 0;
+          s.normMouseY = 0;
+          canvas.classList.remove("is-dragging");
+        }
+
         function onTouchEnd() {
           if (!s.isDragging) return;
           s.isDragging = false;
           if (s.dragMoved < 10 && !s.isDetailOpen) {
             s.dragVelocity = 0;
             const hit = hitTestSpiral(s.pointerX, s.pointerY);
-            if (hit >= 0) openDetail(hit);
+            if (hit >= 0) {
+              // On mobile, first tap activates & focuses the card; tapping it again opens detail view
+              if (s.viewW < 768 && s.mobileSelectedIndex !== hit) {
+                s.mobileSelectedIndex = hit;
+                scrollToProject(hit);
+              } else {
+                s.mobileSelectedIndex = -1;
+                openDetail(hit);
+              }
+            } else {
+              s.mobileSelectedIndex = -1;
+            }
           } else {
             s.dragVelocity = Math.max(-7.5, Math.min(7.5, s.dragVelocity));
           }
@@ -3262,6 +3302,8 @@
         window.addEventListener("wheel", onWheel, { passive: false });
         window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("mousemove", onMouseMove, { passive: true });
+        document.documentElement.addEventListener("mouseleave", onPointerLeaveViewport);
+        window.addEventListener("blur", onWindowBlur);
         canvas.addEventListener("mousedown", onMouseDown);
         window.addEventListener("mouseup", onMouseUp);
         canvas.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -3324,9 +3366,16 @@
 
           s.detailDim += ((s.isDetailOpen ? 1 : 0) - s.detailDim) * (1 - Math.exp(-7.5 * dt));
 
-          const introBoostDeg = s.introDone ? 0 : Math.pow(Math.max(0, 1 - s.currentIntroElapsed / INTRO_DURATION), 2) * 260;
+          const introSunT = s.introDone ? 1 : Math.min(1, s.currentIntroElapsed / INTRO_DURATION);
+          const introSunRem = s.introDone ? 0 : Math.pow(1 - introSunT, 3.2);
+          const introBoostDeg = introSunRem * 210;
           const rayDeg = (s.scrollPos * 7.5 + now * 0.0035 + introBoostDeg) % 360;
-          raysEl.style.transform = "translate3d(-50%, -50%, 0) rotate(" + rayDeg.toFixed(2) + "deg)";
+          const rayScale = 1 + introSunRem * 0.22;
+          raysEl.style.transform = "translate3d(-50%, -50%, 0) rotate(" + rayDeg.toFixed(2) + "deg) scale(" + rayScale.toFixed(3) + ")";
+          if (vortexCoreEl) {
+            const coreScale = 1 + introSunRem * 0.18;
+            vortexCoreEl.style.transform = "translate(-50%, -50%) scale(" + coreScale.toFixed(3) + ")";
+          }
 
           if (vortexCoreEl && s.theme === "dark") {
             const sunRgb = sampleRingRgbTuple(s.scrollPos);
@@ -3347,11 +3396,20 @@
           }
 
           const fastSpin = Math.abs(s.scrollVel) > 0.65 || Math.abs(deltaScroll) > 0.28 || s.isDragging;
-          const directHit = (!fastSpin && !s.isDetailOpen && !s.isContactOpen && !s.isIndexOpen)
+          const directHit = (s.pointerInside && !fastSpin && !s.isDetailOpen && !s.isContactOpen && !s.isIndexOpen)
             ? hitTestSpiral(s.pointerX, s.pointerY)
             : -1;
-          s.hoveredIndex = s.hoveredIndexFromDrawer >= 0 ? s.hoveredIndexFromDrawer : directHit;
+          const touchActive = (s.viewW < 768 && !s.isDetailOpen && !s.isContactOpen && !s.isIndexOpen && !fastSpin)
+            ? s.mobileSelectedIndex
+            : -1;
+          s.hoveredIndex = s.hoveredIndexFromDrawer >= 0
+            ? s.hoveredIndexFromDrawer
+            : (directHit >= 0 ? directHit : touchActive);
           canvas.classList.toggle("is-hovering-card", directHit >= 0);
+
+          const anyHoverTarget = (s.hoveredIndex >= 0 && !s.isDetailOpen) ? 1 : 0;
+          s.anyHoverDim += (anyHoverTarget - s.anyHoverDim) * (1 - Math.exp(-(anyHoverTarget ? 6.5 : 5.2) * dt));
+          if (s.anyHoverDim < 0.002 && anyHoverTarget === 0) s.anyHoverDim = 0;
 
           if (s.hoveredIndex >= 0 && !s.isDetailOpen) {
             const p = PROJECTS[s.hoveredIndex];
@@ -3372,6 +3430,7 @@
             cursorPill.style.transform = "translate3d(" + s.pillX.toFixed(1) + "px, " + s.pillY.toFixed(1) + "px, 0) translate(-50%, -50%) scale(1)";
             cursorPill.classList.add("is-visible");
           } else {
+            cursorPill.style.transform = "translate3d(" + s.pillX.toFixed(1) + "px, " + s.pillY.toFixed(1) + "px, 0) translate(-50%, -50%) scale(0.84)";
             cursorPill.classList.remove("is-visible");
           }
 
@@ -3385,15 +3444,24 @@
 
           for (let i = 0; i < COUNT; i++) {
             const mTarget = (s.isDetailOpen && i === s.detailIndex) ? 1 : 0;
-            const rate = mTarget === 1 ? 8.8 : 13.5;
+            const rate = mTarget === 1 ? 7.4 : 6.8;
             s.detailMorphs[i] += (mTarget - s.detailMorphs[i]) * (1 - Math.exp(-rate * dt));
             if (s.detailMorphs[i] < 0.001 && mTarget === 0) s.detailMorphs[i] = 0;
 
+            // Critically damped spring for hover & curved return animation (C1 continuous, zero bounce/snap)
             const isHov = s.hoveredIndex === i && !s.isDetailOpen;
             const hTarget = isHov ? 1 : 0;
-            const hRate = isHov ? 6.2 : 5.4;
-            s.hoverScales[i] += (hTarget - s.hoverScales[i]) * (1 - Math.exp(-hRate * dt));
-            if (s.hoverScales[i] < 0.001 && !isHov) s.hoverScales[i] = 0;
+            const hOmega = isHov ? 9.5 : 7.4;
+            const hDiff = hTarget - s.hoverScales[i];
+            const hForce = hOmega * hOmega * hDiff - 2 * hOmega * s.hoverVels[i];
+            s.hoverVels[i] += hForce * dt;
+            s.hoverScales[i] += s.hoverVels[i] * dt;
+            if (Math.abs(hDiff) < 0.0008 && Math.abs(s.hoverVels[i]) < 0.002) {
+              s.hoverScales[i] = hTarget;
+              s.hoverVels[i] = 0;
+            }
+            if (s.hoverScales[i] < 0) s.hoverScales[i] = 0;
+            if (s.hoverScales[i] > 1.02) s.hoverScales[i] = 1.02;
 
             if (isHov) {
               if (s.hoverShines[i] < 1.42) {
@@ -3458,8 +3526,9 @@
             gl.bindTexture(gl.TEXTURE_2D, textures[i]);
             gl.uniform1i(locTex, 0);
 
-            // Soft drop shadow pass under the peeled-out / morphing card for physical frame depth
-            if (morph > 0.02) {
+            // Soft drop shadow pass under hovered or peeled-out cards for physical 3D depth
+            const shadowWeight = Math.max(smoothstep(0.02, 0.55, morph), params.hover * 0.72);
+            if (shadowWeight > 0.02) {
               let sxSum = 0;
               let sySum = 0;
               const vCount = VERTS_PER_CARD;
@@ -3469,15 +3538,16 @@
               }
               const mcx = sxSum / vCount;
               const mcy = sySum / vCount;
-              const shScale = 1.032;
-              const shOffX = 14 * morph;
-              const shOffY = 26 * morph;
+              const shScale = 1.024 + morph * 0.012;
+              const shOffX = 8 * params.hover + 14 * morph;
+              const shOffY = 14 * params.hover + 26 * morph;
               for (let pIdx = 0; pIdx < vCount * 2; pIdx += 2) {
                 shadowArray[pIdx] = mcx + (posArray[pIdx] - mcx) * shScale + shOffX;
                 shadowArray[pIdx + 1] = mcy + (posArray[pIdx + 1] - mcy) * shScale + shOffY;
               }
               gl.bufferSubData(gl.ARRAY_BUFFER, 0, shadowArray);
-              gl.uniform1f(locShadow, smoothstep(0.02, 0.55, morph) * (isDarkNow ? 0.52 : 0.24) * alpha);
+              const shOpacity = isDarkNow ? 0.50 : 0.24;
+              gl.uniform1f(locShadow, shadowWeight * shOpacity * alpha);
               gl.drawElements(gl.TRIANGLES, INDICES_PER_CARD, gl.UNSIGNED_SHORT, 0);
               gl.bufferSubData(gl.ARRAY_BUFFER, 0, posArray);
             }
@@ -3512,6 +3582,8 @@
           window.removeEventListener("wheel", onWheel);
           window.removeEventListener("scroll", onScroll);
           window.removeEventListener("mousemove", onMouseMove);
+          document.documentElement.removeEventListener("mouseleave", onPointerLeaveViewport);
+          window.removeEventListener("blur", onWindowBlur);
           canvas.removeEventListener("mousedown", onMouseDown);
           window.removeEventListener("mouseup", onMouseUp);
           canvas.removeEventListener("touchstart", onTouchStart);
@@ -3586,7 +3658,7 @@
           h("span", { ref: cursorPillDotRef, className: "pill-dot", id: "cursor-pill-dot" }),
           h("span", { ref: cursorPillNumRef, className: "pill-num" }, "07"),
           h("span", { ref: cursorPillNameRef, id: "cursor-pill-name" }, "Lacquer"),
-          h("span", { className: "pill-view" }, "View")
+          h("span", { className: "pill-view" }, "Case")
         ),
         h(IndexDrawer, {
           drawerRef: indexDrawerRef,
