@@ -47,8 +47,8 @@
       --vortex-mid: rgba(255, 255, 255, 0.88);
       --vortex-halo: rgba(255, 255, 255, 0.30);
       --ray-color: rgba(255, 255, 255, 0.58);
-      --ring-color: rgba(17, 17, 17, 0.012);
-      --tick-color: rgba(17, 17, 17, 0.25);
+      --ring-color: rgba(17, 17, 17, 0.026);
+      --tick-color: rgba(17, 17, 17, 0.28);
       --tick-base: rgba(17, 17, 17, 0.14);
       --scrollbar-track: transparent;
       --scrollbar-thumb: rgba(17, 17, 17, 0.26);
@@ -80,9 +80,9 @@
       --vortex-mid: rgba(235, 210, 232, 0.55);
       --vortex-halo: rgba(145, 72, 125, 0.18);
       --ray-color: rgba(240, 224, 245, 0.16);
-      --ring-color: rgba(255, 255, 255, 0.012);
-      --tick-color: rgba(244, 243, 239, 0.28);
-      --tick-base: rgba(244, 243, 239, 0.15);
+      --ring-color: rgba(255, 255, 255, 0.028);
+      --tick-color: rgba(244, 243, 239, 0.3);
+      --tick-base: rgba(244, 243, 239, 0.16);
       --scrollbar-track: transparent;
       --scrollbar-thumb: rgba(255, 255, 255, 0.24);
     }
@@ -232,43 +232,43 @@
     #vortex-core {
       position: absolute;
       left: 50%;
-      top: 50%;
-      width: clamp(340px, 54vmin, 660px);
-      height: clamp(340px, 54vmin, 660px);
+      top: 52%;
+      width: clamp(220px, 34vmin, 420px);
+      height: clamp(220px, 34vmin, 420px);
       transform: translate(-50%, -50%);
-      /* Soft photographic sunlight centered inside the card orbit */
+      /* Crisp luminous white sun disc with soft photographic bloom inside the orbit */
       background:
         radial-gradient(circle at center,
-          rgba(255, 255, 255, 0.98) 0%,
-          rgba(255, 255, 255, 0.92) 9%,
-          rgba(255, 255, 255, 0.72) 18%,
-          rgba(255, 255, 255, 0.36) 32%,
-          rgba(255, 255, 255, 0.11) 48%,
-          transparent 72%),
-        radial-gradient(circle at center,
-          var(--vortex-core) 0%,
-          rgba(255, 255, 255, 0.52) 24%,
-          rgba(255, 255, 255, 0.18) 46%,
-          transparent 76%);
-      filter: blur(4px);
+          rgba(255, 255, 255, 1) 0%,
+          rgba(255, 255, 255, 1) 18%,
+          rgba(255, 255, 255, 0.90) 27%,
+          rgba(255, 255, 255, 0.50) 40%,
+          rgba(255, 255, 255, 0.16) 58%,
+          transparent 78%);
+      filter: blur(2.5px);
       transition: background var(--theme-transition);
     }
 
+    #vortex-rays,
+    #vortex-rings {
+      top: 52%;
+    }
+
     [data-theme="dark"] #vortex-rays {
-      opacity: 0.24;
+      opacity: 0.34;
     }
 
     [data-theme="dark"] #vortex-core {
-      width: clamp(240px, 34vmin, 460px);
-      height: clamp(240px, 34vmin, 460px);
+      width: clamp(220px, 32vmin, 400px);
+      height: clamp(220px, 32vmin, 400px);
       background: radial-gradient(circle at center,
           rgba(255, 255, 255, 1) 0%,
-          rgba(255, 255, 255, 0.96) 5.5%,
-          rgba(var(--sun-rgb, 230, 0, 126), 0.54) 14%,
-          rgba(var(--sun-rgb, 230, 0, 126), 0.24) 29%,
-          rgba(var(--sun-rgb, 230, 0, 126), 0.06) 48%,
-          transparent 68%);
-      filter: blur(4px);
+          rgba(255, 255, 255, 0.96) 11%,
+          rgba(var(--sun-rgb, 220, 38, 47), 0.56) 24%,
+          rgba(var(--sun-rgb, 220, 38, 47), 0.22) 42%,
+          rgba(var(--sun-rgb, 220, 38, 47), 0.05) 60%,
+          transparent 74%);
+      filter: blur(3px);
     }
 
     /* Circular View Transition reveal for light <-> dark theme toggle */
@@ -578,7 +578,7 @@
     .hero-caption {
       position: fixed;
       left: 36px;
-      bottom: 34px;
+      bottom: 28px;
       z-index: 25;
       pointer-events: none;
       transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -593,7 +593,7 @@
     .caption-stack {
       position: relative;
       min-width: 520px;
-      min-height: 112px;
+      min-height: 132px;
     }
 
     .caption-item {
@@ -652,12 +652,16 @@
     }
 
     .caption-title {
-      font-size: clamp(3.1rem, 4.9vw, 5.15rem);
+      font-size: clamp(3.2rem, 5.1vw, 5.35rem);
       font-weight: 800;
-      letter-spacing: -0.048em;
-      line-height: 0.94;
+      letter-spacing: -0.05em;
+      line-height: 0.92;
       color: var(--ink);
       transition: color var(--theme-transition);
+    }
+
+    [data-theme="dark"] .caption-title {
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.58);
     }
 
     .caption-meta {
@@ -674,13 +678,22 @@
       transition: color var(--theme-transition);
     }
 
+    .caption-hint {
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: -0.005em;
+      color: var(--ink-soft);
+      transition: color var(--theme-transition);
+    }
+
     /* ------------------------------------------------------------
      BOTTOM RIGHT PROGRESS TICKS (14 PROJECTS)
      ------------------------------------------------------------ */
     .progress-ticks {
       position: fixed;
       right: 36px;
-      bottom: 40px;
+      bottom: 32px;
       z-index: 25;
       display: flex;
       align-items: flex-end;
@@ -771,33 +784,35 @@
     }
 
     /* ------------------------------------------------------------
-     LEFT INDEX DRAWER (MATCHING REFERENCE 00:00:32)
+     INDEX DROPDOWN PANEL (ANCHORED RIGHT UNDER INDEX BUTTON)
      ------------------------------------------------------------ */
     .index-drawer {
       position: fixed;
-      left: 36px;
-      top: 50%;
-      transform: translateY(-50%) translateX(-20px);
-      width: min(440px, calc(100vw - 72px));
-      max-height: min(640px, calc(100vh - 150px));
+      top: 72px;
+      right: 36px;
+      left: auto;
+      transform-origin: top right;
+      transform: translateY(-10px) scale(0.96);
+      width: min(390px, calc(100vw - 72px));
+      max-height: min(620px, calc(100vh - 120px));
       overflow-y: auto;
-      padding: 12px 10px;
+      padding: 10px 8px;
       border-radius: 14px;
       background: var(--drawer-bg);
       border: 1px solid var(--drawer-border);
       box-shadow: var(--drawer-shadow);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      z-index: 35;
+      z-index: 45;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), background-color var(--theme-transition), border-color var(--theme-transition);
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color var(--theme-transition), border-color var(--theme-transition);
     }
 
     body.index-open .index-drawer {
       opacity: 1;
       pointer-events: auto;
-      transform: translateY(-50%) translateX(0);
+      transform: translateY(0) scale(1);
     }
 
     .index-row {
@@ -889,22 +904,48 @@
       position: fixed;
       right: max(36px, 4.2vw);
       top: 50%;
-      transform: translateY(-50%) translateX(28px);
+      transform: translateY(-50%) translateX(22px);
       width: min(360px, 27vw);
       min-width: 290px;
       z-index: 32;
       opacity: 0;
       pointer-events: none;
       transition:
-        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
-        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+        opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     body.detail-open .detail-panel {
       opacity: 1;
       pointer-events: auto;
       transform: translateY(-50%) translateX(0);
+      transition:
+        opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.14s,
+        transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
     }
+
+    .detail-panel > * {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.2s ease, transform 0.28s ease;
+    }
+
+    body.detail-open .detail-panel > * {
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.detail-open .detail-panel > :nth-child(1) { transition-delay: 0.16s; }
+    body.detail-open .detail-panel > :nth-child(2) { transition-delay: 0.21s; }
+    body.detail-open .detail-panel > :nth-child(3) { transition-delay: 0.25s; }
+    body.detail-open .detail-panel > :nth-child(4) { transition-delay: 0.29s; }
+    body.detail-open .detail-panel > :nth-child(5) { transition-delay: 0.32s; }
+    body.detail-open .detail-panel > :nth-child(6) { transition-delay: 0.35s; }
+    body.detail-open .detail-panel > :nth-child(7) { transition-delay: 0.38s; }
+    body.detail-open .detail-panel > :nth-child(8) { transition-delay: 0.42s; }
 
     .detail-eyebrow {
       display: inline-flex;
@@ -1257,9 +1298,11 @@
       }
 
       .index-drawer {
+        top: 64px;
+        right: 20px;
         left: 20px;
-        width: calc(100vw - 40px);
-        max-height: 60vh;
+        width: auto;
+        max-height: calc(100vh - 96px);
       }
 
       .contact-popover {
@@ -1629,7 +1672,7 @@
     ];
 
     const COUNT = PROJECTS.length;
-    const INITIAL_INDEX = 6; // Project #07 — Lacquer
+    const INITIAL_INDEX = 0; // Project #01 — Kiln Cola (matches reference opening state)
 
     const RING_SPECS = [
       { r: 108, start: 0.00, end: 0.24 },
@@ -1762,14 +1805,14 @@
 
     function drawBrandBadge(ctx, name, x, y, color, alignRight, pillBg) {
       ctx.save();
-      ctx.font = '800 32px "Inter Tight", "Helvetica Neue", Arial, sans-serif';
+      ctx.font = '700 32px "Inter Tight", "Helvetica Neue", Arial, sans-serif';
       ctx.textBaseline = "middle";
       const metrics = ctx.measureText(name);
-      const ringR = 10;
-      const gap = 11;
+      const ringR = 9.5;
+      const gap = 10;
       const contentW = ringR * 2 + gap + metrics.width;
-      const padX = pillBg ? 26 : 0;
-      const pillH = pillBg ? 62 : 40;
+      const padX = pillBg ? 24 : 0;
+      const pillH = pillBg ? 58 : 38;
       const left = alignRight ? x - contentW - padX * 2 : x;
 
       if (pillBg) {
@@ -1782,7 +1825,7 @@
       ctx.beginPath();
       ctx.arc(cx, y, ringR, 0, Math.PI * 2);
       ctx.strokeStyle = color;
-      ctx.lineWidth = 6.5;
+      ctx.lineWidth = 6;
       ctx.stroke();
 
       ctx.fillStyle = color;
@@ -1792,7 +1835,7 @@
     }
 
     function paintCardCanvas(project, imgEl) {
-      // Paint crisp 1200x760 layout, then resample onto 1024x1024 POT texture for WebGL 1 mipmaps
+      // Paint crisp 1200x760 editorial card layout, then resample onto 1024x1024 POT texture for WebGL 1 mipmaps
       const W = 1200;
       const H = 760;
       const c = document.createElement("canvas");
@@ -1801,9 +1844,9 @@
       const ctx = c.getContext("2d");
 
       ctx.clearRect(0, 0, W, H);
-      const outerR = 38;
-      const pad = 26;
-      const innerR = 24;
+      const outerR = 32;
+      const pad = 22;
+      const innerR = 18;
 
       ctx.save();
       roundedRectPath(ctx, 0, 0, W, H, outerR);
@@ -1812,27 +1855,31 @@
       ctx.clip();
 
       if (project.layout === "banner") {
-        const bandH = 210;
+        const bandH = 222;
         ctx.fillStyle = project.textColor;
-        ctx.font = '800 78px "Inter Tight", "Helvetica Neue", Arial, sans-serif';
+        ctx.font = '800 88px "Inter Tight", "Helvetica Neue", Arial, sans-serif';
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
-        ctx.fillText(project.headline[0], 46, 36);
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "-2.5px";
+        ctx.fillText(project.headline[0], 46, 28);
         ctx.fillText(project.headline[1], 46, 108);
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
 
         drawBrandBadge(ctx, project.name, W - 46, 94, project.textColor, true, null);
         drawCoverImage(ctx, imgEl, pad, bandH, W - pad * 2, H - bandH - pad, innerR);
       } else if (project.layout === "sidebar") {
-        const sideW = 246;
+        const sideW = 242;
         ctx.save();
-        ctx.translate(sideW * 0.5, H * 0.5 + 16);
+        ctx.translate(sideW * 0.5, H * 0.5 + 12);
         ctx.rotate(-Math.PI / 2);
         ctx.fillStyle = project.textColor;
         ctx.font = '800 88px "Inter Tight", "Helvetica Neue", Arial, sans-serif';
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "-2px";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(project.headline[0], 0, -40);
         ctx.fillText(project.headline[1], 0, 44);
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
         ctx.restore();
 
         const ix = sideW;
@@ -1851,31 +1898,33 @@
         ctx.fillRect(ix, pad, iw, ih);
         ctx.restore();
 
-        drawBrandBadge(ctx, project.name, W - 56, 78, "#ffffff", true, null);
+        drawBrandBadge(ctx, project.name, W - 52, 74, "#ffffff", true, null);
       } else {
         drawCoverImage(ctx, imgEl, pad, pad, W - pad * 2, H - pad * 2, innerR);
 
         ctx.save();
         roundedRectPath(ctx, pad, pad, W - pad * 2, H - pad * 2, innerR);
         ctx.clip();
-        const grad = ctx.createLinearGradient(0, H * 0.5, 0, H);
+        const grad = ctx.createLinearGradient(0, H * 0.48, 0, H);
         grad.addColorStop(0, "rgba(0,0,0,0)");
-        grad.addColorStop(1, "rgba(0,0,0,0.46)");
+        grad.addColorStop(1, "rgba(0,0,0,0.50)");
         ctx.fillStyle = grad;
-        ctx.fillRect(pad, H * 0.45, W - pad * 2, H * 0.55);
+        ctx.fillRect(pad, H * 0.44, W - pad * 2, H * 0.56);
         ctx.restore();
 
-        drawBrandBadge(ctx, project.name, W - 52, 86, "#ffffff", true, project.accent);
+        drawBrandBadge(ctx, project.name, W - 48, 82, "#ffffff", true, project.accent);
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = '800 88px "Inter Tight", "Helvetica Neue", Arial, sans-serif';
+        ctx.font = '800 90px "Inter Tight", "Helvetica Neue", Arial, sans-serif';
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "-2.5px";
         ctx.textAlign = "left";
         ctx.textBaseline = "bottom";
-        ctx.shadowColor = "rgba(0,0,0,0.32)";
+        ctx.shadowColor = "rgba(0,0,0,0.34)";
         ctx.shadowBlur = 18;
-        ctx.fillText(project.headline[0], 62, H - 122);
-        ctx.fillText(project.headline[1], 62, H - 46);
+        ctx.fillText(project.headline[0], 58, H - 122);
+        ctx.fillText(project.headline[1], 58, H - 44);
         ctx.shadowBlur = 0;
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
       }
 
       ctx.restore();
@@ -1905,40 +1954,43 @@
       ctx.clearRect(0, 0, S, S);
       ctx.save();
       ctx.translate(C, C);
-      if ("filter" in ctx) ctx.filter = "blur(11px)";
+      if ("filter" in ctx) ctx.filter = "blur(5px)";
       const raySpecs = [
-        [0.00, 0.024, 0.99, 0.96],
-        [0.31, 0.015, 0.76, 0.44],
-        [0.64, 0.032, 0.94, 0.84],
-        [1.02, 0.017, 0.82, 0.56],
-        [1.38, 0.028, 1.00, 0.92],
-        [1.76, 0.014, 0.70, 0.36],
-        [2.08, 0.022, 0.92, 0.78],
-        [2.44, 0.035, 0.98, 0.90],
-        [2.82, 0.016, 0.78, 0.48],
-        [3.16, 0.026, 0.96, 0.88],
-        [3.56, 0.014, 0.72, 0.38],
-        [3.88, 0.030, 0.97, 0.92],
-        [4.26, 0.018, 0.84, 0.54],
-        [4.62, 0.024, 0.95, 0.82],
-        [5.00, 0.015, 0.74, 0.42],
-        [5.36, 0.033, 0.99, 0.94],
-        [5.74, 0.017, 0.80, 0.50],
-        [6.02, 0.020, 0.88, 0.66]
+        [0.00, 0.022, 1.00, 1.00],
+        [0.24, 0.011, 0.80, 0.52],
+        [0.52, 0.028, 0.96, 0.88],
+        [0.84, 0.013, 0.85, 0.62],
+        [1.14, 0.024, 1.00, 0.95],
+        [1.46, 0.012, 0.78, 0.48],
+        [1.76, 0.022, 0.94, 0.86],
+        [2.06, 0.015, 0.82, 0.58],
+        [2.38, 0.030, 0.99, 0.94],
+        [2.70, 0.012, 0.76, 0.46],
+        [3.00, 0.025, 0.97, 0.92],
+        [3.32, 0.013, 0.82, 0.54],
+        [3.62, 0.027, 0.98, 0.94],
+        [3.94, 0.012, 0.79, 0.50],
+        [4.24, 0.022, 0.95, 0.86],
+        [4.56, 0.015, 0.86, 0.60],
+        [4.88, 0.029, 1.00, 0.96],
+        [5.20, 0.013, 0.80, 0.50],
+        [5.50, 0.024, 0.96, 0.88],
+        [5.80, 0.014, 0.82, 0.56],
+        [6.06, 0.020, 0.92, 0.76]
       ];
       for (let i = 0; i < raySpecs.length; i++) {
         const [ang, halfSpan, lenMul, strength] = raySpecs[i];
         const len = C * lenMul;
-        const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, len);
+        const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, len);
         if (isDark) {
-          grad.addColorStop(0, "rgba(255, 252, 255, " + (strength * 0.88).toFixed(2) + ")");
-          grad.addColorStop(0.28, "rgba(244, 224, 248, " + (strength * 0.46).toFixed(2) + ")");
-          grad.addColorStop(0.64, "rgba(202, 160, 212, " + (strength * 0.14).toFixed(2) + ")");
+          grad.addColorStop(0, "rgba(255, 252, 255, " + (strength * 0.92).toFixed(2) + ")");
+          grad.addColorStop(0.28, "rgba(244, 224, 248, " + (strength * 0.48).toFixed(2) + ")");
+          grad.addColorStop(0.64, "rgba(202, 160, 212, " + (strength * 0.16).toFixed(2) + ")");
           grad.addColorStop(1, "rgba(0, 0, 0, 0)");
         } else {
-          grad.addColorStop(0, "rgba(255, 255, 255, " + strength.toFixed(2) + ")");
-          grad.addColorStop(0.24, "rgba(255, 255, 255, " + (strength * 0.86).toFixed(2) + ")");
-          grad.addColorStop(0.58, "rgba(255, 255, 255, " + (strength * 0.42).toFixed(2) + ")");
+          grad.addColorStop(0, "rgba(255, 255, 255, " + Math.min(1, strength).toFixed(2) + ")");
+          grad.addColorStop(0.24, "rgba(255, 255, 255, " + (strength * 0.88).toFixed(2) + ")");
+          grad.addColorStop(0.56, "rgba(255, 255, 255, " + (strength * 0.44).toFixed(2) + ")");
           grad.addColorStop(0.84, "rgba(255, 255, 255, " + (strength * 0.12).toFixed(2) + ")");
           grad.addColorStop(1, "rgba(255, 255, 255, 0)");
         }
@@ -1950,21 +2002,21 @@
         ctx.fill();
       }
       if ("filter" in ctx) ctx.filter = "none";
-      const core = ctx.createRadialGradient(0, 0, 0, 0, 0, C * 0.22);
+      const core = ctx.createRadialGradient(0, 0, 0, 0, 0, C * 0.18);
       if (isDark) {
         core.addColorStop(0, "rgba(255, 255, 255, 1.0)");
-        core.addColorStop(0.36, "rgba(255, 250, 255, 0.88)");
-        core.addColorStop(0.70, "rgba(200, 128, 178, 0.26)");
+        core.addColorStop(0.45, "rgba(255, 250, 255, 0.90)");
+        core.addColorStop(0.75, "rgba(200, 128, 178, 0.24)");
         core.addColorStop(1, "rgba(0, 0, 0, 0)");
       } else {
         core.addColorStop(0, "rgba(255, 255, 255, 1.0)");
-        core.addColorStop(0.40, "rgba(255, 255, 255, 0.96)");
-        core.addColorStop(0.72, "rgba(255, 255, 255, 0.40)");
+        core.addColorStop(0.52, "rgba(255, 255, 255, 0.98)");
+        core.addColorStop(0.78, "rgba(255, 255, 255, 0.42)");
         core.addColorStop(1, "rgba(255, 255, 255, 0)");
       }
       ctx.fillStyle = core;
       ctx.beginPath();
-      ctx.arc(0, 0, C * 0.22, 0, Math.PI * 2);
+      ctx.arc(0, 0, C * 0.18, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -2008,17 +2060,15 @@
       void main() {
         vec4 col = texture2D(uTex, vUv);
         if (uShadow > 0.001) {
-          float sa = col.a * uShadow;
-          // Soft edge feather so the card silhouette casts a smooth drop shadow
-          float edge = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x) *
+          float edge = smoothstep(0.0, 0.09, vUv.x) * smoothstep(1.0, 0.91, vUv.x) *
                        smoothstep(0.0, 0.11, vUv.y) * smoothstep(1.0, 0.89, vUv.y);
-          sa *= 0.55 + 0.45 * edge;
+          float sa = col.a * uShadow * edge;
           gl_FragColor = vec4(0.0, 0.0, 0.0, sa);
           return;
         }
         vec3 rgb = col.rgb;
 
-        // Unified 3D curved-sheet lighting matched to each card's orbital tangent & radial frame around the sun
+        // Refined editorial matte shading matched to the card's radial/tangent frame around the central sun
         vec2 local = vUv - 0.5;
         float cosT = cos(uTheta);
         float sinT = sin(uTheta);
@@ -2027,28 +2077,26 @@
         float halfR = max(0.01, 0.5 * (abs(cosT) + abs(sinT)));
         float halfT = max(0.01, 0.5 * (abs(sinT) + abs(cosT)));
         float outerT = clamp((dR / halfR) * 0.5 + 0.5, 0.0, 1.0); // 0 = inner edge facing sun, 1 = outer edge
-        float tNorm = clamp(dT / halfT, -1.0, 1.0);               // -1/+1 = tangential wings
-        float edgeLift = tNorm * tNorm;
+        float tNorm = clamp(dT / halfT, -1.0, 1.0);               // -1/+1 = tangential edges
 
-        // Soft belly shading in the curved center + subtle inner sunlight rim + crisp outer wing edge sheen
-        float valleyShade = (1.0 - edgeLift) * 0.048;
-        float innerSunRim = exp(-pow(outerT / 0.22, 2.0)) * 0.05;
-        float outerEdgeRim = smoothstep(0.92, 1.0, outerT) * 0.028;
-        float sideWingRim = smoothstep(0.72, 1.0, abs(tNorm)) * 0.025;
-        rgb = rgb * (1.0 - valleyShade) + vec3(1.0, 0.99, 0.97) * (innerSunRim + outerEdgeRim + sideWingRim);
+        // Subtle inner sunlight rim + very soft curvature depth falloff (no harsh plastic sheen)
+        float curveDepth = (1.0 - tNorm * tNorm) * 0.028;
+        float innerSunRim = exp(-pow(outerT / 0.20, 2.0)) * 0.036;
+        float outerLipRim = smoothstep(0.94, 1.0, outerT) * 0.018;
+        rgb = rgb * (1.0 - curveDepth) + vec3(1.0, 0.99, 0.97) * (innerSunRim + outerLipRim);
 
         if (uHover > 0.002) {
-          // Deepen curved-sheet contrast on hover + full-card diagonal reflective light sweep
-          float wingSheen = smoothstep(0.25, 1.0, edgeLift) * uHover * 0.07;
-          float hoverDip = exp(-pow(tNorm / 0.55, 2.0)) * uHover * 0.06;
+          // Soft focus illumination + full-card diagonal light sweep following the curved surface
+          float liftHighlight = smoothstep(0.22, 0.96, outerT) * uHover * 0.045;
+          float spineDepth = exp(-pow(outerT / 0.22, 2.0)) * uHover * 0.045;
 
           float diag = vUv.x * 0.78 + vUv.y * 0.22;
-          float sweepMain = exp(-pow((diag - uShine) / 0.16, 2.0)) * 0.19;
-          float sweepTail = exp(-pow((diag - (uShine - 0.18)) / 0.09, 2.0)) * 0.065;
+          float sweepMain = exp(-pow((diag - uShine) / 0.16, 2.0)) * 0.16;
+          float sweepTail = exp(-pow((diag - (uShine - 0.18)) / 0.09, 2.0)) * 0.055;
           float shineMask = smoothstep(-0.35, -0.05, uShine) * smoothstep(1.38, 1.08, uShine);
           float shine = (sweepMain + sweepTail) * shineMask * uHover;
 
-          rgb = rgb * (1.0 - hoverDip) + vec3(1.0, 0.99, 0.97) * (wingSheen + shine);
+          rgb = rgb * (1.0 - spineDepth) + vec3(1.0, 0.99, 0.97) * (liftHighlight + shine);
         }
 
         rgb = mix(rgb, uFogColor, uFog);
@@ -2214,7 +2262,8 @@
               h("div", { className: "caption-meta" },
                 h("strong", null, p.subtitle),
                 " · " + p.channels + " · " + p.year
-              )
+              ),
+              h("div", { className: "caption-hint" }, "Scroll to travel · click a card to open")
             );
           })
         )
@@ -2460,6 +2509,10 @@
         targetScrollPos: INITIAL_INDEX,
         activeIndex: INITIAL_INDEX,
         scrollMomentumActive: false,
+        hasAutoReverseTrigger: false,
+        lastScrollDir: 1,
+        lastUserScrollTime: 0,
+        autoReverseSpeed: 0,
         ringCache: RING_SPECS.map(() => ({ off: "", col: "", op: "", vis: "" })),
         hasUserScrolled: false,
         ringsReveal: 0,
@@ -2470,6 +2523,7 @@
         isContactOpen: false,
         isBriefOpen: false,
         detailMorphs: new Float32Array(COUNT),
+        detailMorphVels: new Float32Array(COUNT),
         detailDim: 0,
         hoverScales: new Float32Array(COUNT),
         hoverVels: new Float32Array(COUNT),
@@ -2571,7 +2625,14 @@
 
       const scrollToProject = useCallback((idx) => {
         const s = eng.current;
-        s.targetScrollPos = s.scrollPos + shortestDelta(s.scrollPos, idx);
+        const delta = shortestDelta(s.scrollPos, idx);
+        s.targetScrollPos = s.scrollPos + delta;
+        if (Math.abs(delta) > 0.001) {
+          s.lastScrollDir = delta > 0 ? 1 : -1;
+          s.hasAutoReverseTrigger = true;
+        }
+        s.lastUserScrollTime = performance.now();
+        s.autoReverseSpeed = 0;
         s.dragVelocity = 0;
         s.scrollMomentumActive = true;
         s.hasUserScrolled = true;
@@ -2585,22 +2646,24 @@
         s.hoveredIndexFromDrawer = -1;
         s.detailIndex = idx;
         s.isDetailOpen = true;
-        s.targetScrollPos = s.scrollPos + shortestDelta(s.scrollPos, idx);
+        s.autoReverseSpeed = 0;
+        // Freeze the carousel at its exact current position so the clicked card peels smoothly
+        // out from its real 3D screen position (true shared-element continuity) and returns there on close
+        s.targetScrollPos = s.scrollPos;
         s.scrollVel = 0;
         s.dragVelocity = 0;
+        s.scrollMomentumActive = false;
         setDetailIndex(idx);
         setIsDetailOpen(true);
         activateIndex(idx);
-        const y = (wrapMod(idx) / (COUNT - 1)) * s.cachedMaxScrollY;
-        s.lastSyncedScrollY = Math.round(y);
-        s.ignoreScrollUntil = performance.now() + 220;
-        window.scrollTo({ top: y, behavior: "instant" });
         if (cursorPillRef.current) cursorPillRef.current.classList.remove("is-visible");
       }, [activateIndex]);
 
       const closeDetail = useCallback(() => {
         const s = eng.current;
         s.isDetailOpen = false;
+        s.lastUserScrollTime = performance.now();
+        s.autoReverseSpeed = 0;
         setIsDetailOpen(false);
         setIsBriefOpen(false);
         clearTimeout(detailClearTimerRef.current);
@@ -2609,7 +2672,7 @@
             eng.current.detailIndex = -1;
             setDetailIndex(-1);
           }
-        }, 520);
+        }, 760);
       }, []);
 
       // UI action callbacks
@@ -2884,70 +2947,74 @@
         handleResize();
         syncNativeScrollbar(INITIAL_INDEX, true);
 
-        // Exact 3D circular orbital funnel parameters & projection
-        // Intro: cards begin closer to the viewer (forward Z, larger scale, wider flare) and smoothly
-        // recede backward in coordinated 3D motion to settle into their curved circular orbit.
+        // Exact 3D constant-radius cylindrical tunnel parameters matched to reference design:
+        // Cards retain exact ~1.56:1 editorial proportions at every 360° angle with gentle concentric curvature.
         function getCardParams(index, scrollValue) {
           const d = wrapDelta(index - scrollValue);
           const isMobile = s.viewW < 768;
-          const unit = isMobile ? Math.min(s.viewW * 0.88, s.viewH * 0.62) : Math.min(s.viewW * 0.60, s.viewH * 0.96);
+          const unit = isMobile ? Math.min(s.viewW * 0.90, s.viewH * 0.64) : Math.min(s.viewW * 0.62, s.viewH * 0.96);
           const baseCx = s.viewW * 0.50;
-          const baseCy = isMobile ? s.viewH * 0.45 : s.viewH * 0.50;
+          const baseCy = isMobile ? s.viewH * 0.45 : s.viewH * 0.52;
 
           let tornadoRem = 0;
           let pCard = 1;
           if (!s.introDone) {
             const stagger = Math.min(0.42, Math.max(0, d + 0.6) * 0.042);
             const rawP = Math.max(0, Math.min(1, (s.currentIntroElapsed - stagger) / (INTRO_DURATION - 0.35)));
-            // Silky quintic ease-out for cinematic forward-to-backward settle
             pCard = 1 - Math.pow(1 - rawP, 4.0);
             tornadoRem = 1 - pCard;
           }
 
           const swirlSpin = tornadoRem * tornadoRem * 1.65;
-          const baseTheta = isMobile ? -2.62 : -2.66;
-          const stepTheta = 0.66;
-          const radFlare = 1.0 + tornadoRem * 0.36;
+          const baseTheta = isMobile ? -2.48 : -2.54;
+          const stepTheta = 0.80;
+          const radFlare = 1.0 + tornadoRem * 0.34;
           const hover = s.hoverScales[index];
           const hoverEase = easeOutCubic(Math.max(0, Math.min(1, hover)));
-          const focal = isMobile ? 780 : 960;
-          const activeFocus = Math.exp(-(d * d) / 0.88);
-          const hoverBoost = 1 + hoverEase * 0.125;
-          const introScale = 1.0 + tornadoRem * 0.38;
+          const focal = isMobile ? 760 : 900;
+          const activeFocus = Math.exp(-(d * d) / 0.85);
+          const hoverBoost = 1 + hoverEase * 0.11;
+          const introScale = 1.0 + tornadoRem * 0.36;
 
           const theta = baseTheta - d * stepTheta - swirlSpin;
-          // Logarithmic spiral around the glowing central sun for balanced radial framing
-          const logSpiral = Math.exp(-Math.max(-0.55, d) * 0.105);
-          const R3D = unit * (isMobile ? 0.49 : 0.56) * logSpiral * radFlare;
-          const ellipX = isMobile ? 1.06 : 1.12;
-          const ellipY = isMobile ? 1.24 : 1.34;
-          const cyOffset = isMobile ? unit * 0.04 : unit * 0.06;
-          // Intro pulls the entire layout forward (-Z) then recedes smoothly backward into resting orbit
-          const introZ = -tornadoRem * (isMobile ? 220 : 280) - tornadoRem * Math.max(0, d) * 18;
-          const zCenter = d * (isMobile ? 142 : 165) + introZ - hoverEase * 98;
+          // Near-constant 3D cylinder radius so every card curves cleanly around the sun without wedge pinch
+          const logSpiral = Math.exp(-Math.max(-0.5, d) * 0.015);
+          const bgRecede = (s.detailIndex === index) ? 0 : s.detailDim;
+          const R3D = unit * (isMobile ? 0.525 : 0.595) * logSpiral * radFlare * (1 + bgRecede * 0.085);
+          const ellipX = isMobile ? 1.02 : 1.04;
+          const ellipY = isMobile ? 1.04 : 1.09;
+          const cyOffset = isMobile ? unit * 0.02 : unit * 0.03;
+
+          // Subtle diagonal drift as active card passes out toward top-left camera
+          const upwardT = d < 0 ? smoothstep(0.0, -1.0, d) : 0;
+          const upwardDriftX = -upwardT * upwardT * unit * (isMobile ? 0.10 : 0.14);
+          const upwardDepthZ = -upwardT * (isMobile ? 160 : 210);
+
+          const introZ = -tornadoRem * (isMobile ? 210 : 260) - tornadoRem * Math.max(0, d) * 16;
+          const zCenter = d * (isMobile ? 148 : 172) + introZ + upwardDepthZ + bgRecede * 140 - hoverEase * 92;
           const cx = baseCx;
           const cy = baseCy + cyOffset;
           const cardH3D = unit * (0.268 + activeFocus * 0.046) * hoverBoost * introScale;
-          const cardW3D = cardH3D * 1.58;
-          // Smoothly flatten cards as they sweep past d = 0 toward the camera
-          const exitFlat = d < 0 ? smoothstep(0.0, -1.35, d) : 0;
+          const cardW3D = cardH3D * 1.56;
+          const exitFlat = d < 0 ? smoothstep(0.0, -1.1, d) * 0.5 : 0;
 
-          const exitFog = d < -0.2 ? smoothstep(-0.2, -1.35, d) * 0.42 : 0;
-          let fog = Math.max(smoothstep(1.6, 8.0, d) * 0.72, exitFog);
+          // Soft atmospheric mist fading distant inner cards smoothly into the bright center sun
+          const exitFog = d < -0.18 ? smoothstep(-0.18, -1.15, d) * 0.42 : 0;
+          let fog = Math.max(smoothstep(2.2, 9.2, d) * 0.78, exitFog);
           const otherDeemph = Math.max(0, s.anyHoverDim * (1 - hoverEase));
-          fog = Math.min(0.84, fog + otherDeemph * 0.11);
+          fog = Math.min(0.86, fog + otherDeemph * 0.10);
           if (hoverEase > 0.01) {
             fog *= 1 - hoverEase * 0.85;
           }
 
           let alpha = 1;
-          if (d > 4.6) alpha = 1 - smoothstep(4.6, 10.4, d);
-          if (d < -0.3) alpha *= 1 - smoothstep(-0.3, -1.35, d);
+          if (d > 6.2) alpha = 1 - smoothstep(6.2, 11.4, d);
+          if (d < -0.18) alpha *= 1 - smoothstep(-0.18, -1.15, d);
           if (!s.introDone) alpha *= smoothstep(0.0, 0.24, pCard);
-          if (otherDeemph > 0.002) alpha *= 1 - otherDeemph * 0.16;
+          if (otherDeemph > 0.002) alpha *= 1 - otherDeemph * 0.15;
           if (hoverEase > 0.01) alpha = Math.min(1, alpha + hoverEase * 0.35);
 
-          return { d, cx, cy, theta, R3D, ellipX, ellipY, focal, zCenter, cardW3D, cardH3D, exitFlat, fog, alpha, hover: hoverEase };
+          return { d, cx, cy, theta, R3D, ellipX, ellipY, upwardDriftX, focal, zCenter, cardW3D, cardH3D, exitFlat, fog, alpha, hover: hoverEase };
         }
 
         function projectVertex(p, u, v, morph, out) {
@@ -2958,50 +3025,47 @@
           const dR = lx * cosT + ly * sinT;
           const dT = -lx * sinT + ly * cosT;
 
-          // Radial position across this card: 0 = inner spine (facing sun), 1 = outer edge (facing away from sun)
-          // Guarantees EVERY card around 360° opens cleanly from its outer edge, never pinching or curling the wrong side
           const halfRadial = Math.max(1, 0.5 * (Math.abs(cosT) * p.cardW3D + Math.abs(sinT) * p.cardH3D));
           const outerT = Math.max(0, Math.min(1, (dR / halfRadial) * 0.5 + 0.5));
           const curl = easeOutCubic(p.hover * (1 - morph));
 
-          // Combine exit flattening (d < 0) with staggered 3D unroll during peel-out (outer edge leads slightly)
+          // Combine subtle exit flattening with staggered 3D unroll on click-to-open and gentle hover relaxation
           const exitBend = 1 - p.exitFlat;
           const morphUnroll = morph > 0.0001
             ? (1 - smoothstep(0.0, 0.72, morph + outerT * 0.14))
             : 1;
-          const bendFactor = exitBend * morphUnroll;
+          const bendFactor = exitBend * morphUnroll * (1 - curl * 0.32);
 
-          // Unified 3D orbital smile curvature shared by ALL cards (main, left, right, top & bottom):
           const halfT = Math.max(1, 0.5 * (Math.abs(sinT) * p.cardW3D + Math.abs(cosT) * p.cardH3D));
           const tNorm = Math.max(-1, Math.min(1, dT / halfT));
           const radialNorm = Math.max(-1, Math.min(1, dR / halfRadial));
-          const edgeLift = tNorm * tNorm;
 
-          // Polar wrap aligned smoothly along the logarithmic spiral curve (keeps cards upright & sculpted)
-          const angMul = (0.86 - curl * 0.28) * bendFactor;
-          const wrapAmt = (0.88 - curl * 0.34) * bendFactor;
-          const arcInward = edgeLift * p.cardH3D * (0.112 * bendFactor + curl * 0.022 * morphUnroll);
-          const rWrap = Math.max(16, p.R3D + dR * (0.90 + 0.10 * (1 - bendFactor)) - arcInward);
-          const angWrap = p.theta + (dT / Math.max(p.R3D, 42)) * angMul;
-          const wx = Math.cos(angWrap) * rWrap;
-          const wy = Math.sin(angWrap) * rWrap;
-          const ux = cosT * (p.R3D - arcInward) + lx;
-          const uy = sinT * (p.R3D - arcInward) + ly;
+          // True concentric ring arc (Rbend = 1.08 * R3D) with damped radial fan (0.52 * dAng):
+          // Strong, unmistakable curved arch on EVERY card around the sun with zero inner-edge pinch!
+          const Rbend = Math.max(p.R3D * 1.08, 120);
+          const dAng = dT / Rbend;
+          const cxArc = Math.cos(p.theta + dAng) * Rbend - cosT * Rbend;
+          const cyArc = Math.sin(p.theta + dAng) * Rbend - sinT * Rbend;
+          const dAngRad = dAng * 0.52;
+          const arcX = cxArc + Math.cos(p.theta + dAngRad) * dR;
+          const arcY = cyArc + Math.sin(p.theta + dAngRad) * dR;
+          const localX = lx + (arcX - lx) * bendFactor;
+          const localY = ly + (arcY - ly) * bendFactor;
 
-          // Shift card center onto the expanding elliptical spiral path while keeping local curvature undistorted
-          const ellipOffX = cosT * p.R3D * (p.ellipX - 1);
-          const ellipOffY = sinT * p.R3D * (p.ellipY - 1);
-          // Subtle pointer-follow 3D tilt when hovering a card in orbit
+          // Balanced circular orbit path + subtle depth-weighted mouse parallax
+          const parallaxMul = 1 - smoothstep(0.5, 9.0, Math.max(0, p.d));
           const hTiltX = s.tiltX * curl * 0.11;
           const hTiltY = s.tiltY * curl * 0.09;
-          const sx3D = ux + (wx - ux) * wrapAmt + ellipOffX + hTiltX * p.cardW3D * 0.06;
-          const sy3D = uy + (wy - uy) * wrapAmt + ellipOffY + hTiltY * p.cardH3D * 0.06;
+          const sx3D = cosT * p.R3D * p.ellipX + p.upwardDriftX + localX +
+                       s.tiltX * 14 * (0.28 + 0.72 * parallaxMul) + hTiltX * p.cardW3D * 0.05;
+          const sy3D = sinT * p.R3D * p.ellipY + localY +
+                       s.tiltY * 10 * (0.28 + 0.72 * parallaxMul) + hTiltY * p.cardH3D * 0.05;
 
-          // Consistent depth curve: recessed center belly, lifted wings (-Z), gentle outward radial flare
-          const curveZ = -edgeLift * p.cardW3D * (0.102 * bendFactor + curl * 0.028 * morphUnroll);
-          const zRadialFlare = -radialNorm * p.cardH3D * (0.155 * bendFactor + curl * 0.03 * morphUnroll);
+          // Gentle cone depth tilt: inner edge recedes subtly toward the sun while outer edge lifts forward
+          const zRadial = -radialNorm * p.cardW3D * (0.055 * bendFactor + curl * 0.025 * morphUnroll);
+          const zArc = -(tNorm * tNorm) * p.cardW3D * (0.032 * bendFactor + curl * 0.015 * morphUnroll);
           const tiltZ = (-lx * hTiltX + ly * hTiltY) * 0.65;
-          const sz3D = p.zCenter + curveZ + zRadialFlare + tiltZ;
+          const sz3D = p.zCenter + zRadial + zArc + tiltZ;
 
           if (morph <= 0.0001) {
             const persp = p.focal / Math.max(110, p.focal + sz3D);
@@ -3033,11 +3097,11 @@
           const z2 = hy0 * sinX + z1 * cosX;
 
           // Unified 3D peel-out interpolation (unrolls in world space before a single perspective projection)
-          const m = easeOutCubic(morph);
+          const m = Math.max(0, Math.min(1, morph));
           const hx3D = (heroCx - p.cx) + x1;
           const hy3D = (heroCy - p.cy) + y2;
           const hz3D = z2;
-          const peelArcZ = -Math.sin(m * Math.PI) * 95;
+          const peelArcZ = -Math.sin(m * Math.PI) * 135;
 
           const curX = sx3D + (hx3D - sx3D) * m;
           const curY = sy3D + (hy3D - sy3D) * m;
@@ -3113,6 +3177,12 @@
           // Clamp extreme single-tick spikes while preserving silky rapid multi-notch acceleration
           const impulse = Math.max(-1.8, Math.min(1.8, combined * 0.00125));
           s.targetScrollPos += impulse;
+          if (Math.abs(impulse) > 0.0005) {
+            s.lastScrollDir = impulse > 0 ? 1 : -1;
+            s.hasAutoReverseTrigger = true;
+          }
+          s.lastUserScrollTime = performance.now();
+          s.autoReverseSpeed = 0;
           s.dragVelocity = 0;
           s.scrollMomentumActive = true;
           s.hasUserScrolled = true;
@@ -3128,7 +3198,14 @@
           s.lastSyncedScrollY = curY;
           const progress = curY / s.cachedMaxScrollY;
           const mapped = progress * (COUNT - 1);
-          s.targetScrollPos += shortestDelta(s.targetScrollPos, mapped);
+          const delta = shortestDelta(s.targetScrollPos, mapped);
+          s.targetScrollPos += delta;
+          if (Math.abs(delta) > 0.0005) {
+            s.lastScrollDir = delta > 0 ? 1 : -1;
+            s.hasAutoReverseTrigger = true;
+          }
+          s.lastUserScrollTime = now;
+          s.autoReverseSpeed = 0;
           s.dragVelocity = 0;
           s.scrollMomentumActive = false;
           s.hasUserScrolled = true;
@@ -3150,6 +3227,12 @@
             s.dragMoved += Math.abs(dx) + Math.abs(dy);
             const delta = (-dx * 0.0034) + (-dy * 0.0026);
             s.targetScrollPos += delta;
+            if (Math.abs(delta) > 0.0005) {
+              s.lastScrollDir = delta > 0 ? 1 : -1;
+              s.hasAutoReverseTrigger = true;
+            }
+            s.lastUserScrollTime = now;
+            s.autoReverseSpeed = 0;
             s.dragVelocity = s.dragVelocity * 0.45 + (delta / dtm) * 0.55;
             s.scrollMomentumActive = true;
             if (s.dragMoved > 4) s.hasUserScrolled = true;
@@ -3164,6 +3247,8 @@
           s.dragStartX = e.clientX;
           s.dragStartY = e.clientY;
           s.lastDragTime = performance.now();
+          s.lastUserScrollTime = s.lastDragTime;
+          s.autoReverseSpeed = 0;
           s.dragVelocity = 0;
           s.dragMoved = 0;
           canvas.classList.add("is-dragging");
@@ -3189,6 +3274,8 @@
           s.dragStartX = t.clientX;
           s.dragStartY = t.clientY;
           s.lastDragTime = performance.now();
+          s.lastUserScrollTime = s.lastDragTime;
+          s.autoReverseSpeed = 0;
           s.dragVelocity = 0;
           s.dragMoved = 0;
           s.pointerX = t.clientX;
@@ -3206,6 +3293,12 @@
           s.dragMoved += Math.abs(dx) + Math.abs(dy);
           const delta = (-dx * 0.0042) + (-dy * 0.0034);
           s.targetScrollPos += delta;
+          if (Math.abs(delta) > 0.0005) {
+            s.lastScrollDir = delta > 0 ? 1 : -1;
+            s.hasAutoReverseTrigger = true;
+          }
+          s.lastUserScrollTime = now;
+          s.autoReverseSpeed = 0;
           s.dragVelocity = s.dragVelocity * 0.45 + (delta / dtm) * 0.55;
           s.scrollMomentumActive = true;
           if (s.dragMoved > 4) s.hasUserScrolled = true;
@@ -3339,6 +3432,9 @@
             s.dragVelocity *= Math.exp(-3.4 * dt);
           }
 
+          // Softly settle onto scrolled card (no unprompted backward drift away from active selection)
+          s.autoReverseSpeed = 0;
+
           // Critically-damped spring scroll physics (C1 smooth velocity & acceleration even on rapid flicks!)
           const omega = 6.2;
           const deltaScroll = s.targetScrollPos - s.scrollPos;
@@ -3352,8 +3448,12 @@
             s.scrollVel = 0;
           }
 
-          if (s.scrollMomentumActive && !s.isDetailOpen) {
-            const settled = remainingDist < 0.001 && Math.abs(s.scrollVel) < 0.005 && Math.abs(s.dragVelocity) < 0.01;
+          if ((s.scrollMomentumActive || Math.abs(s.autoReverseSpeed) > 0.005) && !s.isDetailOpen) {
+            const settled =
+              remainingDist < 0.001 &&
+              Math.abs(s.scrollVel) < 0.005 &&
+              Math.abs(s.dragVelocity) < 0.01 &&
+              Math.abs(s.autoReverseSpeed) < 0.005;
             syncNativeScrollbar(s.scrollPos, settled);
             if (settled) {
               s.scrollMomentumActive = false;
@@ -3443,10 +3543,19 @@
           }
 
           for (let i = 0; i < COUNT; i++) {
+            // Critically damped spring for click-to-open & close peel-out (gentle launch, silky settle, zero snap/bounce)
             const mTarget = (s.isDetailOpen && i === s.detailIndex) ? 1 : 0;
-            const rate = mTarget === 1 ? 7.4 : 6.8;
-            s.detailMorphs[i] += (mTarget - s.detailMorphs[i]) * (1 - Math.exp(-rate * dt));
-            if (s.detailMorphs[i] < 0.001 && mTarget === 0) s.detailMorphs[i] = 0;
+            const dOmega = mTarget === 1 ? 6.2 : 6.8;
+            const dDiff = mTarget - s.detailMorphs[i];
+            const dForce = dOmega * dOmega * dDiff - 2 * dOmega * s.detailMorphVels[i];
+            s.detailMorphVels[i] += dForce * dt;
+            s.detailMorphs[i] += s.detailMorphVels[i] * dt;
+            if (Math.abs(dDiff) < 0.0008 && Math.abs(s.detailMorphVels[i]) < 0.002) {
+              s.detailMorphs[i] = mTarget;
+              s.detailMorphVels[i] = 0;
+            }
+            if (s.detailMorphs[i] < 0) s.detailMorphs[i] = 0;
+            if (s.detailMorphs[i] > 1) s.detailMorphs[i] = 1;
 
             // Critically damped spring for hover & curved return animation (C1 continuous, zero bounce/snap)
             const isHov = s.hoveredIndex === i && !s.isDetailOpen;
@@ -3526,28 +3635,29 @@
             gl.bindTexture(gl.TEXTURE_2D, textures[i]);
             gl.uniform1i(locTex, 0);
 
-            // Soft drop shadow pass under hovered or peeled-out cards for physical 3D depth
-            const shadowWeight = Math.max(smoothstep(0.02, 0.55, morph), params.hover * 0.72);
-            if (shadowWeight > 0.02) {
+            // Soft feathered ambient drop shadow beneath every card for realistic 3D floating elevation
+            const depthVis = 1 - smoothstep(1.2, 6.2, Math.max(0, params.d));
+            const baseSh = (isDarkNow ? 0.28 : 0.115) * depthVis;
+            const liftSh = Math.max(params.hover * (isDarkNow ? 0.22 : 0.095), smoothstep(0.02, 0.55, morph) * (isDarkNow ? 0.30 : 0.145));
+            const shOpacity = (baseSh + liftSh) * alpha;
+            if (shOpacity > 0.008) {
               let sxSum = 0;
               let sySum = 0;
-              const vCount = VERTS_PER_CARD;
-              for (let pIdx = 0; pIdx < vCount * 2; pIdx += 2) {
+              for (let pIdx = 0; pIdx < VERTS_PER_CARD * 2; pIdx += 2) {
                 sxSum += posArray[pIdx];
                 sySum += posArray[pIdx + 1];
               }
-              const mcx = sxSum / vCount;
-              const mcy = sySum / vCount;
-              const shScale = 1.024 + morph * 0.012;
-              const shOffX = 8 * params.hover + 14 * morph;
-              const shOffY = 14 * params.hover + 26 * morph;
-              for (let pIdx = 0; pIdx < vCount * 2; pIdx += 2) {
+              const mcx = sxSum / VERTS_PER_CARD;
+              const mcy = sySum / VERTS_PER_CARD;
+              const shScale = 1.028 + params.hover * 0.012 + morph * 0.016;
+              const shOffX = 3 + params.hover * 7 + morph * 12;
+              const shOffY = 10 * depthVis + params.hover * 12 + morph * 22;
+              for (let pIdx = 0; pIdx < VERTS_PER_CARD * 2; pIdx += 2) {
                 shadowArray[pIdx] = mcx + (posArray[pIdx] - mcx) * shScale + shOffX;
                 shadowArray[pIdx + 1] = mcy + (posArray[pIdx + 1] - mcy) * shScale + shOffY;
               }
               gl.bufferSubData(gl.ARRAY_BUFFER, 0, shadowArray);
-              const shOpacity = isDarkNow ? 0.50 : 0.24;
-              gl.uniform1f(locShadow, shadowWeight * shOpacity * alpha);
+              gl.uniform1f(locShadow, shOpacity);
               gl.drawElements(gl.TRIANGLES, INDICES_PER_CARD, gl.UNSIGNED_SHORT, 0);
               gl.bufferSubData(gl.ARRAY_BUFFER, 0, posArray);
             }
