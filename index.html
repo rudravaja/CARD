@@ -56,8 +56,8 @@
     }
 
     [data-theme="dark"] {
-      --bg: #050506;
-      --bg-edge: #020203;
+      --bg: #111112;
+      --bg-edge: #070708;
       --ink: #f4f3ef;
       --ink-muted: rgba(244, 243, 239, 0.54);
       --ink-soft: rgba(244, 243, 239, 0.3);
@@ -76,11 +76,11 @@
       --drawer-row-hover: rgba(255, 255, 255, 0.06);
       --drawer-row-active: rgba(255, 255, 255, 0.11);
       --drawer-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
-      --vortex-core: rgba(255, 255, 255, 1);
-      --vortex-mid: rgba(235, 210, 232, 0.55);
-      --vortex-halo: rgba(145, 72, 125, 0.18);
-      --ray-color: rgba(240, 224, 245, 0.16);
-      --ring-color: rgba(255, 255, 255, 0.028);
+      --vortex-core: rgba(255, 255, 255, 0.94);
+      --vortex-mid: rgba(226, 226, 230, 0.36);
+      --vortex-halo: rgba(185, 185, 192, 0.12);
+      --ray-color: rgba(242, 242, 246, 0.16);
+      --ring-color: rgba(255, 255, 255, 0.048);
       --tick-color: rgba(244, 243, 239, 0.3);
       --tick-base: rgba(244, 243, 239, 0.16);
       --scrollbar-track: transparent;
@@ -255,20 +255,19 @@
     }
 
     [data-theme="dark"] #vortex-rays {
-      opacity: 0.34;
+      opacity: 0.10;
     }
 
     [data-theme="dark"] #vortex-core {
-      width: clamp(220px, 32vmin, 400px);
-      height: clamp(220px, 32vmin, 400px);
+      width: clamp(120px, 18vmin, 230px);
+      height: clamp(120px, 18vmin, 230px);
       background: radial-gradient(circle at center,
-          rgba(255, 255, 255, 1) 0%,
-          rgba(255, 255, 255, 0.96) 11%,
-          rgba(var(--sun-rgb, 220, 38, 47), 0.56) 24%,
-          rgba(var(--sun-rgb, 220, 38, 47), 0.22) 42%,
-          rgba(var(--sun-rgb, 220, 38, 47), 0.05) 60%,
+          rgba(255, 255, 255, 0.38) 0%,
+          rgba(235, 235, 240, 0.22) 18%,
+          rgba(var(--sun-rgb, 220, 38, 47), 0.08) 40%,
+          rgba(var(--sun-rgb, 220, 38, 47), 0.02) 60%,
           transparent 74%);
-      filter: blur(3px);
+      filter: blur(10px);
     }
 
     /* Circular View Transition reveal for light <-> dark theme toggle */
@@ -557,7 +556,7 @@
       transition:
         opacity 0.28s ease,
         transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-        background 0.2s ease,
+        background-color 0.2s ease,
         color 0.2s ease;
     }
 
@@ -784,33 +783,35 @@
     }
 
     /* ------------------------------------------------------------
-     LEFT INDEX DRAWER (MATCHING REFERENCE 00:00:32)
+     INDEX DROPDOWN PANEL (ANCHORED RIGHT UNDER INDEX BUTTON)
      ------------------------------------------------------------ */
     .index-drawer {
       position: fixed;
-      left: 36px;
-      top: 50%;
-      transform: translateY(-50%) translateX(-20px);
-      width: min(440px, calc(100vw - 72px));
-      max-height: min(640px, calc(100vh - 150px));
+      top: 72px;
+      right: 36px;
+      left: auto;
+      transform-origin: top right;
+      transform: translateY(-10px) scale(0.96);
+      width: min(390px, calc(100vw - 72px));
+      max-height: min(620px, calc(100vh - 120px));
       overflow-y: auto;
-      padding: 12px 10px;
+      padding: 10px 8px;
       border-radius: 14px;
       background: var(--drawer-bg);
       border: 1px solid var(--drawer-border);
       box-shadow: var(--drawer-shadow);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      z-index: 35;
+      z-index: 45;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), background-color var(--theme-transition), border-color var(--theme-transition);
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color var(--theme-transition), border-color var(--theme-transition);
     }
 
     body.index-open .index-drawer {
       opacity: 1;
       pointer-events: auto;
-      transform: translateY(-50%) translateX(0);
+      transform: translateY(0) scale(1);
     }
 
     .index-row {
@@ -1319,9 +1320,11 @@
       }
 
       .index-drawer {
+        top: 64px;
+        right: 20px;
         left: 20px;
-        width: calc(100vw - 40px);
-        max-height: 60vh;
+        width: auto;
+        max-height: calc(100vh - 96px);
       }
 
       .contact-popover {
@@ -2002,9 +2005,9 @@
         const len = C * lenMul;
         const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, len);
         if (isDark) {
-          grad.addColorStop(0, "rgba(255, 252, 255, " + (strength * 0.92).toFixed(2) + ")");
-          grad.addColorStop(0.28, "rgba(244, 224, 248, " + (strength * 0.48).toFixed(2) + ")");
-          grad.addColorStop(0.64, "rgba(202, 160, 212, " + (strength * 0.16).toFixed(2) + ")");
+          grad.addColorStop(0, "rgba(255, 255, 255, " + (strength * 0.72).toFixed(2) + ")");
+          grad.addColorStop(0.28, "rgba(232, 232, 236, " + (strength * 0.34).toFixed(2) + ")");
+          grad.addColorStop(0.62, "rgba(188, 188, 194, " + (strength * 0.11).toFixed(2) + ")");
           grad.addColorStop(1, "rgba(0, 0, 0, 0)");
         } else {
           grad.addColorStop(0, "rgba(255, 255, 255, " + Math.min(1, strength).toFixed(2) + ")");
@@ -2023,9 +2026,9 @@
       if ("filter" in ctx) ctx.filter = "none";
       const core = ctx.createRadialGradient(0, 0, 0, 0, 0, C * 0.18);
       if (isDark) {
-        core.addColorStop(0, "rgba(255, 255, 255, 1.0)");
-        core.addColorStop(0.45, "rgba(255, 250, 255, 0.90)");
-        core.addColorStop(0.75, "rgba(200, 128, 178, 0.24)");
+        core.addColorStop(0, "rgba(255, 255, 255, 0.35)");
+        core.addColorStop(0.40, "rgba(220, 220, 226, 0.16)");
+        core.addColorStop(0.72, "rgba(180, 180, 188, 0.04)");
         core.addColorStop(1, "rgba(0, 0, 0, 0)");
       } else {
         core.addColorStop(0, "rgba(255, 255, 255, 1.0)");
@@ -2098,11 +2101,12 @@
         float outerT = clamp((dR / halfR) * 0.5 + 0.5, 0.0, 1.0); // 0 = inner edge facing sun, 1 = outer edge
         float tNorm = clamp(dT / halfT, -1.0, 1.0);               // -1/+1 = tangential edges
 
-        // Subtle inner sunlight rim + very soft curvature depth falloff (no harsh plastic sheen)
-        float curveDepth = (1.0 - tNorm * tNorm) * 0.028;
-        float innerSunRim = exp(-pow(outerT / 0.20, 2.0)) * 0.036;
-        float outerLipRim = smoothstep(0.94, 1.0, outerT) * 0.018;
-        rgb = rgb * (1.0 - curveDepth) + vec3(1.0, 0.99, 0.97) * (innerSunRim + outerLipRim);
+        // Sculpted 3D curvature shading matched to the card's radial/tangent frame around the central sun
+        float curveDepth = (1.0 - tNorm * tNorm) * 0.062 + (1.0 - outerT) * 0.048;
+        float arcRidge = exp(-pow(tNorm / 0.52, 2.0)) * 0.022;
+        float innerSunRim = exp(-pow(outerT / 0.24, 2.0)) * 0.095;
+        float outerLipRim = smoothstep(0.88, 1.0, outerT) * 0.048;
+        rgb = rgb * (1.0 - curveDepth + arcRidge) + vec3(1.0, 0.99, 0.96) * (innerSunRim + outerLipRim);
 
         if (uHover > 0.002) {
           // Soft focus illumination + full-card diagonal light sweep following the curved surface
@@ -2196,6 +2200,30 @@
                 strokeLinejoin: "round"
               },
                 h("path", { d: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" })
+              )
+            ),
+            h("button", {
+              className: "pill-btn icon-only" + (showRingBorders ? " is-active" : ""),
+              id: "rings-toggle",
+              type: "button",
+              "aria-label": showRingBorders ? "Hide background ring borders" : "Show background ring borders",
+              "aria-pressed": String(showRingBorders),
+              title: showRingBorders ? "Ring borders: On" : "Ring borders: Off",
+              onClick: onToggleRings
+            },
+              h("svg", {
+                width: 15,
+                height: 15,
+                viewBox: "0 0 24 24",
+                fill: "none",
+                stroke: "currentColor",
+                strokeWidth: 1.9,
+                strokeLinecap: "round",
+                strokeLinejoin: "round"
+              },
+                h("circle", { cx: 12, cy: 12, r: 9 }),
+                h("circle", { cx: 12, cy: 12, r: 4.5 }),
+                showRingBorders ? null : h("path", { d: "M4 20L20 4" })
               )
             ),
             h("button", {
@@ -2459,7 +2487,7 @@
        ------------------------------------------------------------ */
     function App() {
       const [theme, setTheme] = useState("light");
-      const [showRingBorders, setShowRingBorders] = useState(true);
+      const [showRingBorders, setShowRingBorders] = useState(false);
       const [activeIndex, setActiveIndex] = useState(INITIAL_INDEX);
       const [exitingIndex, setExitingIndex] = useState(-1);
       const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -2508,10 +2536,12 @@
         lastScrollDir: 1,
         lastUserScrollTime: 0,
         autoReverseSpeed: 0,
+        autoReverseDir: -1,
+        floatTime: 0,
         ringCache: RING_SPECS.map(() => ({ off: "", col: "", op: "", vis: "" })),
         hasUserScrolled: false,
         ringsReveal: 0,
-        showRingBorders: true,
+        showRingBorders: false,
         detailIndex: -1,
         isDetailOpen: false,
         isIndexOpen: false,
@@ -2608,8 +2638,8 @@
         const s = eng.current;
         const now = performance.now();
         if (!force && now - s.lastSyncTs < 48) return;
-        const wrapped = wrapMod(pos);
-        const y = Math.round((wrapped / (COUNT - 1)) * s.cachedMaxScrollY);
+        const clamped = Math.max(0, Math.min(COUNT - 1, pos));
+        const y = Math.round((clamped / (COUNT - 1)) * s.cachedMaxScrollY);
         if (force || Math.abs(y - s.lastSyncedScrollY) >= 4) {
           s.lastSyncedScrollY = y;
           s.lastSyncTs = now;
@@ -2620,8 +2650,9 @@
 
       const scrollToProject = useCallback((idx) => {
         const s = eng.current;
-        const delta = shortestDelta(s.scrollPos, idx);
-        s.targetScrollPos = s.scrollPos + delta;
+        const clampedIdx = Math.max(0, Math.min(COUNT - 1, idx));
+        const delta = clampedIdx - s.scrollPos;
+        s.targetScrollPos = clampedIdx;
         if (Math.abs(delta) > 0.001) {
           s.lastScrollDir = delta > 0 ? 1 : -1;
           s.hasAutoReverseTrigger = true;
@@ -2985,10 +3016,16 @@
           const upwardDriftX = -upwardT * upwardT * unit * (isMobile ? 0.10 : 0.14);
           const upwardDepthZ = -upwardT * (isMobile ? 160 : 210);
 
+          // Subtle continuous floating motion per card (relaxes cleanly while hovered or opened)
+          const floatWeight = prefersReduced ? 0 : (1 - hoverEase * 0.75) * (s.detailIndex === index ? 1 - s.detailDim : 1);
+          const floatPhase = index * 0.85;
+          const floatY = Math.sin(s.floatTime * 1.18 + floatPhase) * unit * 0.011 * floatWeight;
+          const floatZ = Math.cos(s.floatTime * 0.92 + floatPhase * 1.25) * 16 * floatWeight;
+
           const introZ = -tornadoRem * (isMobile ? 210 : 260) - tornadoRem * Math.max(0, d) * 16;
-          const zCenter = d * (isMobile ? 148 : 172) + introZ + upwardDepthZ + bgRecede * 140 - hoverEase * 92;
+          const zCenter = d * (isMobile ? 148 : 172) + introZ + upwardDepthZ + floatZ + bgRecede * 140 - hoverEase * 92;
           const cx = baseCx;
-          const cy = baseCy + cyOffset;
+          const cy = baseCy + cyOffset + floatY;
           const cardH3D = unit * (0.275 + activeFocus * 0.048) * hoverBoost * introScale;
           const cardW3D = cardH3D * 1.56;
           const exitFlat = d < 0 ? smoothstep(0.0, -1.1, d) * 0.5 : 0;
@@ -3035,28 +3072,30 @@
           const tNorm = Math.max(-1, Math.min(1, dT / halfT));
           const radialNorm = Math.max(-1, Math.min(1, dR / halfRadial));
 
-          // True isometric concentric arc around the sun center (Rbend = R3D * 1.92):
-          // Zero squishing, zero pie-slice distortion, clean gentle editorial curvature across all 360°!
-          const Rbend = Math.max(p.R3D * 1.92, 180);
+          // True 3D concentric curve with balanced radial fan (strong curve depth, zero wedge pinch)
+          const Rbend = Math.max(p.R3D * 1.12, 120);
           const dAng = dT / Rbend;
-          const rLocal = Rbend + dR;
-          const arcX = Math.cos(p.theta + dAng) * rLocal - cosT * Rbend;
-          const arcY = Math.sin(p.theta + dAng) * rLocal - sinT * Rbend;
+          const cxArc = Math.cos(p.theta + dAng) * Rbend - cosT * Rbend;
+          const cyArc = Math.sin(p.theta + dAng) * Rbend - sinT * Rbend;
+          const dAngRad = dAng * 0.56;
+          const arcX = cxArc + Math.cos(p.theta + dAngRad) * dR;
+          const arcY = cyArc + Math.sin(p.theta + dAngRad) * dR;
           const localX = lx + (arcX - lx) * bendFactor;
           const localY = ly + (arcY - ly) * bendFactor;
 
-          // Balanced circular orbit path + subtle depth-weighted mouse parallax
-          const parallaxMul = 1 - smoothstep(0.5, 9.0, Math.max(0, p.d));
+          // Balanced circular orbit path + strong smooth 3D layout shift on background hover/mouse move
+          const parallaxMul = 1 - smoothstep(0.4, 9.5, Math.max(0, p.d));
+          const bgParallaxActive = 1 - s.detailDim;
+          const shiftX = s.tiltX * 62 * (0.24 + 0.76 * parallaxMul) * bgParallaxActive;
+          const shiftY = s.tiltY * 42 * (0.24 + 0.76 * parallaxMul) * bgParallaxActive;
           const hTiltX = s.tiltX * curl * 0.11;
           const hTiltY = s.tiltY * curl * 0.09;
-          const sx3D = cosT * p.R3D * p.ellipX + p.upwardDriftX + localX +
-                       s.tiltX * 14 * (0.28 + 0.72 * parallaxMul) + hTiltX * p.cardW3D * 0.05;
-          const sy3D = sinT * p.R3D * p.ellipY + localY +
-                       s.tiltY * 10 * (0.28 + 0.72 * parallaxMul) + hTiltY * p.cardH3D * 0.05;
+          const sx3D = cosT * p.R3D * p.ellipX + p.upwardDriftX + localX + shiftX + hTiltX * p.cardW3D * 0.05;
+          const sy3D = sinT * p.R3D * p.ellipY + localY + shiftY + hTiltY * p.cardH3D * 0.05;
 
-          // Gentle cone depth tilt: inner edge recedes subtly toward the sun while outer edge lifts forward
-          const zRadial = -radialNorm * p.cardW3D * (0.062 * bendFactor + curl * 0.025 * morphUnroll);
-          const zArc = -(tNorm * tNorm) * p.cardW3D * (0.028 * bendFactor + curl * 0.015 * morphUnroll);
+          // Sculpted 3D cone depth tilt: outer edge lifts forward while inner edge recedes toward the sun
+          const zRadial = -radialNorm * p.cardW3D * (0.14 * bendFactor + curl * 0.03 * morphUnroll);
+          const zArc = -(tNorm * tNorm) * p.cardW3D * (0.045 * bendFactor + curl * 0.02 * morphUnroll);
           const tiltZ = (-lx * hTiltX + ly * hTiltY) * 0.65;
           const sz3D = p.zCenter + zRadial + zArc + tiltZ;
 
@@ -3075,10 +3114,19 @@
           const heroCx = isNarrow ? s.viewW * 0.5 : s.viewW * 0.365;
           const heroCy = isNarrow ? s.viewH * 0.31 : s.viewH * 0.51;
 
-          const hx0 = (u - 0.5) * heroW;
+          // 3D fold-open transition: card folds along its center crease mid-flight and unfolds flat into the hero slot
+          const m = Math.max(0, Math.min(1, morph));
+          const foldWave = Math.sin(m * Math.PI);
+          const foldHalf = Math.abs(u - 0.5) * 2;
+          const foldAngle = foldWave * 0.88;
+          const foldScaleX = 1 - (1 - Math.cos(foldAngle)) * 0.26;
+          const foldCreaseZ = foldHalf * foldHalf * heroW * 0.24 * foldWave;
+          const foldArchZ = -Math.cos(foldHalf * Math.PI * 0.5) * 58 * foldWave;
+
+          const hx0 = (u - 0.5) * heroW * foldScaleX;
           const hy0 = (v - 0.5) * heroH;
-          const rotY = -0.10 + s.tiltX * 0.14;
-          const rotX = 0.025 - s.tiltY * 0.10;
+          const rotY = -0.10 + s.tiltX * 0.14 - foldWave * 0.26;
+          const rotX = 0.025 - s.tiltY * 0.10 + foldWave * 0.14;
           const cosY = Math.cos(rotY);
           const sinY = Math.sin(rotY);
           const cosX = Math.cos(rotX);
@@ -3089,12 +3137,10 @@
           const y2 = hy0 * cosX - z1 * sinX;
           const z2 = hy0 * sinX + z1 * cosX;
 
-          // Unified 3D peel-out interpolation (unrolls in world space before a single perspective projection)
-          const m = Math.max(0, Math.min(1, morph));
           const hx3D = (heroCx - p.cx) + x1;
           const hy3D = (heroCy - p.cy) + y2;
           const hz3D = z2;
-          const peelArcZ = -Math.sin(m * Math.PI) * 135;
+          const peelArcZ = -foldWave * 115 + foldCreaseZ + foldArchZ;
 
           const curX = sx3D + (hx3D - sx3D) * m;
           const curY = sy3D + (hy3D - sy3D) * m;
@@ -3167,9 +3213,18 @@
           const dy = e.deltaY * mult;
           const dx = e.deltaX * mult;
           const combined = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
-          // Clamp extreme single-tick spikes while preserving silky rapid multi-notch acceleration
+          // Clamp strictly to cards 01..14 (no infinite scroll); reverse direction at either end
           const impulse = Math.max(-1.8, Math.min(1.8, combined * 0.00125));
-          s.targetScrollPos += impulse;
+          const nextTarget = s.targetScrollPos + impulse;
+          if (nextTarget >= COUNT - 1) {
+            s.targetScrollPos = COUNT - 1;
+            s.autoReverseDir = -1;
+          } else if (nextTarget <= 0) {
+            s.targetScrollPos = 0;
+            s.autoReverseDir = 1;
+          } else {
+            s.targetScrollPos = nextTarget;
+          }
           if (Math.abs(impulse) > 0.0005) {
             s.lastScrollDir = impulse > 0 ? 1 : -1;
             s.hasAutoReverseTrigger = true;
@@ -3189,10 +3244,12 @@
           const curY = window.scrollY;
           if (Math.abs(curY - s.lastSyncedScrollY) <= 4) return;
           s.lastSyncedScrollY = curY;
-          const progress = curY / s.cachedMaxScrollY;
+          const progress = Math.max(0, Math.min(1, curY / s.cachedMaxScrollY));
           const mapped = progress * (COUNT - 1);
-          const delta = shortestDelta(s.targetScrollPos, mapped);
-          s.targetScrollPos += delta;
+          const delta = mapped - s.targetScrollPos;
+          s.targetScrollPos = mapped;
+          if (mapped >= COUNT - 1 - 0.01) s.autoReverseDir = -1;
+          else if (mapped <= 0.01) s.autoReverseDir = 1;
           if (Math.abs(delta) > 0.0005) {
             s.lastScrollDir = delta > 0 ? 1 : -1;
             s.hasAutoReverseTrigger = true;
@@ -3219,7 +3276,9 @@
             const dy = e.clientY - s.dragStartY;
             s.dragMoved += Math.abs(dx) + Math.abs(dy);
             const delta = (-dx * 0.0034) + (-dy * 0.0026);
-            s.targetScrollPos += delta;
+            s.targetScrollPos = Math.max(0, Math.min(COUNT - 1, s.targetScrollPos + delta));
+            if (s.targetScrollPos >= COUNT - 1) s.autoReverseDir = -1;
+            else if (s.targetScrollPos <= 0) s.autoReverseDir = 1;
             if (Math.abs(delta) > 0.0005) {
               s.lastScrollDir = delta > 0 ? 1 : -1;
               s.hasAutoReverseTrigger = true;
@@ -3285,7 +3344,9 @@
           const dy = t.clientY - s.dragStartY;
           s.dragMoved += Math.abs(dx) + Math.abs(dy);
           const delta = (-dx * 0.0042) + (-dy * 0.0034);
-          s.targetScrollPos += delta;
+          s.targetScrollPos = Math.max(0, Math.min(COUNT - 1, s.targetScrollPos + delta));
+          if (s.targetScrollPos >= COUNT - 1) s.autoReverseDir = -1;
+          else if (s.targetScrollPos <= 0) s.autoReverseDir = 1;
           if (Math.abs(delta) > 0.0005) {
             s.lastScrollDir = delta > 0 ? 1 : -1;
             s.hasAutoReverseTrigger = true;
@@ -3374,10 +3435,10 @@
           } else {
             if (e.key === "ArrowRight" || e.key === "ArrowDown") {
               e.preventDefault();
-              scrollToProject((s.activeIndex + 1) % COUNT);
+              scrollToProject(Math.min(COUNT - 1, s.activeIndex + 1));
             } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
               e.preventDefault();
-              scrollToProject((s.activeIndex - 1 + COUNT) % COUNT);
+              scrollToProject(Math.max(0, s.activeIndex - 1));
             } else if (e.key === "Enter") {
               openDetail(s.activeIndex);
             }
@@ -3407,6 +3468,7 @@
         function frame(now) {
           const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
           lastTime = now;
+          s.floatTime += dt;
 
           if (!s.introDone) {
             if (s.introStart === null) s.introStart = now;
@@ -3421,19 +3483,53 @@
           }
 
           if (!s.isDragging && Math.abs(s.dragVelocity) > 0.002) {
-            s.targetScrollPos += s.dragVelocity * dt;
-            s.dragVelocity *= Math.exp(-3.4 * dt);
+            s.targetScrollPos = Math.max(0, Math.min(COUNT - 1, s.targetScrollPos + s.dragVelocity * dt));
+            if (s.targetScrollPos >= COUNT - 1) {
+              s.dragVelocity = 0;
+              s.autoReverseDir = -1;
+            } else if (s.targetScrollPos <= 0) {
+              s.dragVelocity = 0;
+              s.autoReverseDir = 1;
+            } else {
+              s.dragVelocity *= Math.exp(-3.4 * dt);
+            }
           }
 
-          // Softly settle onto scrolled card (no unprompted backward drift away from active selection)
-          s.autoReverseSpeed = 0;
+          // After scrolling or hovering stops, smoothly drift backward toward card 01 (index 0)
+          const AUTO_REVERSE_SPEED = 0.28; // cards/sec along the orbit
+          const AUTO_REVERSE_DELAY_MS = 450;
+          const isHoverPaused = s.hoveredIndex >= 0 || s.hoveredIndexFromDrawer >= 0;
+          const isOverlayBlocked = s.isDetailOpen || s.isIndexOpen || s.isContactOpen || s.isBriefOpen;
+          const scrollSettled =
+            Math.abs(s.targetScrollPos - s.scrollPos) < 0.12 &&
+            Math.abs(s.dragVelocity) < 0.12;
+          const idleLongEnough = (now - s.lastUserScrollTime) >= AUTO_REVERSE_DELAY_MS;
+          const shouldAutoReverse =
+            !prefersReduced &&
+            s.hasAutoReverseTrigger &&
+            !s.isDragging &&
+            !isHoverPaused &&
+            !isOverlayBlocked &&
+            idleLongEnough &&
+            scrollSettled &&
+            s.targetScrollPos > 0.001;
+
+          const targetAutoSpeed = shouldAutoReverse ? -AUTO_REVERSE_SPEED : 0;
+          const autoEaseRate = shouldAutoReverse ? 2.6 : 10.5;
+          s.autoReverseSpeed += (targetAutoSpeed - s.autoReverseSpeed) * (1 - Math.exp(-autoEaseRate * dt));
+          if (!shouldAutoReverse && Math.abs(s.autoReverseSpeed) < 0.001) {
+            s.autoReverseSpeed = 0;
+          }
+          if (Math.abs(s.autoReverseSpeed) > 0.0005) {
+            s.targetScrollPos = Math.max(0, Math.min(COUNT - 1, s.targetScrollPos + s.autoReverseSpeed * dt));
+          }
 
           // Critically-damped spring scroll physics (C1 smooth velocity & acceleration even on rapid flicks!)
           const omega = 6.2;
           const deltaScroll = s.targetScrollPos - s.scrollPos;
           const springForce = omega * omega * deltaScroll - 2 * omega * s.scrollVel;
           s.scrollVel += springForce * dt;
-          s.scrollPos += s.scrollVel * dt;
+          s.scrollPos = Math.max(0, Math.min(COUNT - 1, s.scrollPos + s.scrollVel * dt));
 
           const remainingDist = Math.abs(s.targetScrollPos - s.scrollPos);
           if (remainingDist < 0.0005 && Math.abs(s.scrollVel) < 0.002) {
@@ -3462,12 +3558,14 @@
           const introSunT = s.introDone ? 1 : Math.min(1, s.currentIntroElapsed / INTRO_DURATION);
           const introSunRem = s.introDone ? 0 : Math.pow(1 - introSunT, 3.2);
           const introBoostDeg = introSunRem * 210;
-          const rayDeg = (s.scrollPos * 7.5 + now * 0.0035 + introBoostDeg) % 360;
+          const rayDeg = (s.scrollPos * 7.5 - now * 0.0035 - introBoostDeg + s.tiltX * 4.5) % 360;
           const rayScale = 1 + introSunRem * 0.22;
-          raysEl.style.transform = "translate3d(-50%, -50%, 0) rotate(" + rayDeg.toFixed(2) + "deg) scale(" + rayScale.toFixed(3) + ")";
+          const sunShiftX = s.tiltX * 16 * (1 - s.detailDim);
+          const sunShiftY = s.tiltY * 12 * (1 - s.detailDim);
+          raysEl.style.transform = "translate3d(calc(-50% + " + sunShiftX.toFixed(1) + "px), calc(-50% + " + sunShiftY.toFixed(1) + "px), 0) rotate(" + rayDeg.toFixed(2) + "deg) scale(" + rayScale.toFixed(3) + ")";
           if (vortexCoreEl) {
             const coreScale = 1 + introSunRem * 0.18;
-            vortexCoreEl.style.transform = "translate(-50%, -50%) scale(" + coreScale.toFixed(3) + ")";
+            vortexCoreEl.style.transform = "translate3d(calc(-50% + " + sunShiftX.toFixed(1) + "px), calc(-50% + " + sunShiftY.toFixed(1) + "px), 0) scale(" + coreScale.toFixed(3) + ")";
           }
 
           if (vortexCoreEl && s.theme === "dark") {
@@ -3481,10 +3579,10 @@
           updateProgressRings(s.scrollPos, dt);
 
           if (!s.isDetailOpen) {
-            const rawIdx = wrapMod(s.scrollPos);
-            const activeDist = Math.abs(shortestDelta(rawIdx, s.activeIndex));
+            const clampedIdx = Math.max(0, Math.min(COUNT - 1, Math.round(s.scrollPos)));
+            const activeDist = Math.abs(s.scrollPos - s.activeIndex);
             if (activeDist > 0.56) {
-              activateIndex(((Math.round(s.scrollPos) % COUNT) + COUNT) % COUNT);
+              activateIndex(clampedIdx);
             }
           }
 
@@ -3527,10 +3625,13 @@
             cursorPill.classList.remove("is-visible");
           }
 
-          // Trigger a fresh full-card light sweep whenever hover enters a new card
+          // Trigger a fresh full-card light sweep whenever hover enters a new card, and mark idle timer on hover exit
           if (s.hoveredIndex !== s.prevHoveredIndex) {
             if (s.hoveredIndex >= 0 && !s.isDetailOpen) {
               s.hoverShines[s.hoveredIndex] = -0.35;
+              s.autoReverseSpeed = 0;
+            } else if (s.prevHoveredIndex >= 0) {
+              s.lastUserScrollTime = now;
             }
             s.prevHoveredIndex = s.hoveredIndex;
           }
@@ -3630,8 +3731,8 @@
 
             // Soft feathered ambient drop shadow beneath every card for realistic 3D floating elevation
             const depthVis = 1 - smoothstep(1.2, 6.2, Math.max(0, params.d));
-            const baseSh = (isDarkNow ? 0.28 : 0.115) * depthVis;
-            const liftSh = Math.max(params.hover * (isDarkNow ? 0.22 : 0.095), smoothstep(0.02, 0.55, morph) * (isDarkNow ? 0.30 : 0.145));
+            const baseSh = (isDarkNow ? 0.36 : 0.16) * depthVis;
+            const liftSh = Math.max(params.hover * (isDarkNow ? 0.24 : 0.11), smoothstep(0.02, 0.55, morph) * (isDarkNow ? 0.32 : 0.16));
             const shOpacity = (baseSh + liftSh) * alpha;
             if (shOpacity > 0.008) {
               let sxSum = 0;
@@ -3642,9 +3743,9 @@
               }
               const mcx = sxSum / VERTS_PER_CARD;
               const mcy = sySum / VERTS_PER_CARD;
-              const shScale = 1.028 + params.hover * 0.012 + morph * 0.016;
-              const shOffX = 3 + params.hover * 7 + morph * 12;
-              const shOffY = 10 * depthVis + params.hover * 12 + morph * 22;
+              const shScale = 1.036 + params.hover * 0.014 + morph * 0.018;
+              const shOffX = 4 + params.hover * 8 + morph * 12;
+              const shOffY = 14 * depthVis + params.hover * 14 + morph * 24;
               for (let pIdx = 0; pIdx < VERTS_PER_CARD * 2; pIdx += 2) {
                 shadowArray[pIdx] = mcx + (posArray[pIdx] - mcx) * shScale + shOffX;
                 shadowArray[pIdx + 1] = mcy + (posArray[pIdx + 1] - mcy) * shScale + shOffY;
